@@ -1,0 +1,16 @@
+student_id: "202421054007"
+name: "叶娴雅"
+group: 8
+card: "卡2 体育场馆预约"
+topic_id: "B1"
+topic_title: "中间件管道顺序：已登录的学生为什么还会被要求登录？"
+domain: "B. ASP.NET Core 核心"
+is_custom: false
+duration_min: null
+difficulty: 2
+summary: "用同一份登录 Cookie 对照授权前的身份和访问结果，解释认证与授权的执行顺序。"
+keywords: ["中间件管道", "身份认证", "授权", "Cookie", "短路"]
+ai_pitfall: "只检查公开接口的状态码，可能漏掉授权检查时身份未就绪的问题。"
+video_url: ""
+repo_path: "docs/microcourse/202421054007/"
+has_ai_experiment: true
