@@ -1,0 +1,14 @@
+@model DateStrip
+<nav class="dates" aria-label="选择预约日期">
+    @for (var i = 0; i < 7; i++)
+    {
+        var day = Model.Today.AddDays(i);
+        var weekday = "周" + "日一二三四五六"[(int)day.DayOfWeek];
+        var action = Model.CourtId.HasValue ? "Details" : "Index";
+        <a asp-action="@action" asp-route-id="@Model.CourtId" asp-route-day="@day.ToString("yyyy-MM-dd")"
+           aria-label="@day.ToString("yyyy年M月d日") @weekday" aria-current="@(day == Model.Selected ? "date" : null)">
+            <small>@(i == 0 ? "今天" : i == 1 ? "明天" : weekday)</small>
+            <strong>@day.ToString("MM.dd")</strong>
+        </a>
+    }
+</nav>

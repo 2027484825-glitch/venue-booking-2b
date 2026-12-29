@@ -1,0 +1,10 @@
+@model ValueTuple<IReadOnlyList<Member>,string>
+<div class="person">
+    <label>参与者</label>
+    <select class="form-select" name="people" required>
+        <option value="">选择注册队友</option>
+        @foreach(var user in Model.Item1){<option value="@user.Id" selected="@(user.Id==Model.Item2)">@user.Name</option>}
+    </select>
+    <button type="button" title="移除队友" aria-label="移除队友">@Icon("Trash2")</button>
+    <span class="row-error" aria-live="polite"></span>
+</div>

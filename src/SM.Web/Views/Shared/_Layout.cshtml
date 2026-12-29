@@ -1,0 +1,34 @@
+@using static SM.Web.ViewModels.CourtIcons
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] · 场间校园体育</title>
+    <link rel="stylesheet" href="~/court/vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="~/court/site.css" asp-append-version="true">
+    @await RenderSectionAsync("Styles", false)
+</head>
+<body>
+    <header class="court-header">
+        <div class="container court-bar">
+            <a class="court-logo" href="~/courts"><span class="court-mark" aria-hidden="true"></span>场间<small>校园体育</small></a>
+            <nav aria-label="主导航">
+                @foreach(var (label,path) in new[]{("场地预约",""),("我的预约","/mine"),("调换申请","/swaps")})
+                {
+                    <a href="@(Url.Content("~/courts") + path)" aria-current="@(ViewData["Section"] as string == path ? "page" : null)">@label</a>
+                }
+            </nav>
+            <div class="court-user">
+                @if (IsSectionDefined("Account")) { @await RenderSectionAsync("Account") }
+                else if (ViewData["CourtPreview"] is true) { <span>本地预览</span>@Icon("UserRound")<b>体验同学</b> }
+                else if (User.Identity?.IsAuthenticated == true) { @Icon("UserRound")<b>@User.Identity.Name</b> }
+            </div>
+        </div>
+    </header>
+    <main class="container @(ViewContext.RouteData.Values["controller"]?.ToString()=="Courts" ? "court-app" : "")">@RenderBody()</main>
+    <script src="~/court/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts",false)
+</body>
+</html>

@@ -1,0 +1,59 @@
+@model CourtList
+@{
+    ViewData["Title"]="场地预约";
+    ViewData["Section"]="";
+}
+<section id="court-list">
+    <div class="court-heading">
+        <div class="title-line"><h1>场地预约</h1><span id="total" aria-live="polite">共 @Model.Courts.Count 个场地</span></div>
+        <div class="actions">
+            <label class="lookup">@Icon("Search")<input type="search" placeholder="搜索场地或位置" aria-label="搜索场地或位置" maxlength="60" /></label>
+            <button type="button" class="btn outline" id="favorites" aria-pressed="false">@Icon("Heart") 我的收藏</button>
+        </div>
+    </div>
+    <partial name="_Dates" model="@(new DateStrip(Model.Today,Model.Selected))" />
+    <div class="day-totals">
+        <span>@Icon("CalendarDays") 全部场地 · @Model.Selected.ToString("M月d日")</span>
+        <span>全天上限 <b id="daily-limit">@Model.Courts.Sum(c=>c.DailyCapacity)</b> 人次</span>
+        <span>剩余可约 <b id="daily-left">@Model.Courts.Sum(c=>c.Remaining)</b> 人次</span>
+    </div>
+    <div class="filters">
+        <div class="sports" role="group" aria-label="运动类型">
+            @foreach(var sport in Model.Courts.Select(x=>x.Venue.Sport).Distinct().Prepend("全部")){
+                <button type="button" data-kind="@sport" aria-pressed="@(sport=="全部"?"true":"false")">@sport</button>
+            }
+        </div>
+        <div class="options">
+            <label class="party">@Icon("Users")<select id="party-size" aria-label="同行总人数，包含发起人">
+                <option value="1">人数不限</option>
+                @for(var n=2;n<=Model.Courts.Select(c=>c.Venue.Capacity).DefaultIfEmpty().Max();n++){
+                    <option value="@n">@n 人同行</option>
+                }
+            </select></label>
+            <label><input type="checkbox" id="only-open" /> 只看可约</label>
+        </div>
+    </div>
+    <div class="venues">
+        @foreach(var card in Model.Courts){
+            var v=card.Venue;
+            var url=Url.Action("Details", new {id=v.Id,day=Model.Selected.ToString("yyyy-MM-dd")});
+            var open = card.Slots.Where(s=>s.Open).Select(s=>new { hour=s.Hour, left=s.Left }).ToArray();
+            <article class="venue" data-id="@v.Id" data-kind="@v.Sport" data-capacity="@v.Capacity" data-search="@v.Name @v.Location @v.Sport" data-slots="@System.Text.Json.JsonSerializer.Serialize(open)">
+                <a href="@url" class="art" aria-label="查看 @v.Name"><img alt="" src="~/court/@(v.Image).webp" /></a>
+                <button type="button" class="save" title="收藏场地" aria-label="收藏 @v.Name" aria-pressed="false">@Icon("Heart")</button>
+                <div class="summary">
+                    <div class="between"><h2><a href="@url">@v.Name</a></h2><span class="capacity">@Icon("Users") 每小时 @v.Capacity 人</span></div>
+                    <div class="location">@Icon("MapPin") @v.Location</div>
+                    <div class="location">@Icon("Ticket") @v.Format · 全天 @card.DailyCapacity 人次</div>
+                    <div class="between availability">
+                        <div><span>@Icon("Clock3") <b class="next-time">@(open.Length>0?$"最早 {open[0].hour:00}:00 · 余 {open[0].left} 人":"当天暂无可约时段")</b></span>
+                        <small class="slot-count">@(open.Length>0?$"共 {open.Length} 个时段可约":"可查看其他日期")</small></div>
+                        <a href="@url"><span>@(card.Available>0?"选择时段":"查看详情")</span> @Icon("ArrowRight")</a>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+    <div class="empty" id="no-results" hidden>@Icon("Search")<h2>没有符合条件的场地</h2><p class="muted" id="size-reason"></p><button type="button" class="btn outline" id="clear-filter">清除筛选</button></div>
+    <p id="favorite-notice" role="status"></p>
+</section>
