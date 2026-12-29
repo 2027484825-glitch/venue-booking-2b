@@ -60,8 +60,8 @@
 
 - Git 提交：`03c8745`（D1 合并到 dev）、`2cf21b9`（合并 ER/边界表分支）；PR #1 合并到 main（`a45ac0a`）
 - 仓库地址：https://github.com/2027484825-glitch/venue-booking-2b；main 保护已设置（PR + 1 approval + include admins + 禁止 force push/删除）
-- D1 站会记录：2026-12-29 线上（签到/截图待补）
-- 微课索引表登记：【待填：截图/链接】
+- D1 站会记录：2026-12-29 线上，纪要见 `docs/standup.md`（签到/截图待补）
+- 微课索引表登记：个人微课 D7《防止越权访问》已登记（班级索引表链接/截图待补）
 
 ### 反思
 
