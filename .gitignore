@@ -1,0 +1,34 @@
+# Build
+bin/
+obj/
+[Oo]ut/
+[Tt]est[Rr]esults/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.iml
+.idea/
+
+# Local secrets / config
+appsettings.Development.json
+appsettings.Local.json
+*.env
+.env.*
+secrets.json
+*.pfx
+
+# Local database / logs
+*.db
+*.db-shm
+*.db-wal
+*.mdf
+*.ldf
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
