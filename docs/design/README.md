@@ -5,7 +5,8 @@
 | 文件 | 主责 | 要求 | 状态 |
 |------|------|------|------|
 | `er.md` | 高鑫杰 | 实体/值对象/聚合、ER 图、关系与关键字段；标注 Participants 为 JSON、不建表 | 已提交（dev 2cf21b9） |
-| `rules-boundary.md` | 高鑫杰（卢柳妍主持讨论） | R1—R5 边界案例表；每条规则至少一个“预期失败”用例；双人核对 | 已提交初稿（待双人复核） |
+| `rules-boundary.md` | 高鑫杰（卢柳妍主持讨论） | R1—R5 边界案例表；每条规则至少一个“预期失败”用例；双人核对 | 已提交；高鑫杰在 feature/domain-app 补 Q1—Q5/双人复核（待合并） |
+| `domain-interfaces.md` | 高鑫杰 | D1 领域接口清单 | 已提交（feature/domain-app，待合并） |
 | `pages.md` | 叶娴雅 | 页面清单、线框图、字段/校验/状态提示、页面流程 | 已提交（feature/web-ui，dev f5a8c7e） |
 | `d1-infra-review.md` | 周子然 | D1 数据库设计、JSON 映射、迁移计划、环境验证 | 已提交（feature/infra-db，dev 451fb26） |
 | `database.md` | 卢柳妍 | D2 代码基线的表/字段/索引/数据字典说明 | 已添加（D2 代码基线；周子然 D1 设计见 d1-infra-review.md） |
