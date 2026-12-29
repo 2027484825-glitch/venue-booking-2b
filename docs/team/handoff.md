@@ -38,3 +38,13 @@ D2 代码基线由卢柳妍分支集成（AI 辅助生成）。按课程要求�
 - 本机沙箱无法从 Web 进程连接 LocalDB；SQL Server 迁移/表结构已验证，但页面冒烟改用 InMemory。周子然需在自己的 SQL Server 环境复验并保留截图/命令；
 - 本机 `dotnet test` 的 testhost 因权限无法启动；测试代码可编译，高鑫杰需在正常终端执行 `dotnet test` 并补结果；
 - 50 并发证据、D6 交叉验收、D7 部署/局域网访问尚未执行。
+
+## 6. feature/web-ui 分支现状
+
+叶娴雅已推送 `feature/web-ui`，包含：
+
+- `docs/design/pages.md`（已 cherry-pick 到 dev，D1 页面清单）
+- 个人 AI 记录、工作日志、B1 微课选题和 D2 实验设计（已 cherry-pick 到 dev）
+- 一套独立的 `/courts` 前台预览：`CourtsController`、独立布局、`ICourtCatalog` 预览数据、截图和回归脚本
+
+**该分支目前不能直接合并**：它基于旧版 `dev`，使用独立演示数据和 `court-` 版布局，尚未接到本仓库的 Application 服务；直接合并会替换共享布局并影响 Identity/Admin。需要叶娴雅在最新 dev 上 rebase/合并，保留现有 Identity/Admin 布局，把 `ICourtCatalog` 适配为调用 Application 服务，再发 PR 评审。
