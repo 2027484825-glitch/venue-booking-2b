@@ -1,0 +1,42 @@
+@model SwapCreateViewModel
+@{
+    ViewData["Title"] = "发起调换";
+}
+
+<h1 class="h3 mb-3">发起跨场地调换</h1>
+
+@if (Model.MyReservations.Count == 0)
+{
+    <div class="alert alert-info">你还没有“已通过”的预约，无法发起调换。</div>
+}
+else
+{
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="SourceReservationId" class="form-label">己方预约</label>
+            <select asp-for="SourceReservationId" class="form-select">
+                <option value="">请选择</option>
+                @foreach (var reservation in Model.MyReservations)
+                {
+                    <option value="@reservation.Id">
+                        #@reservation.Id · @reservation.VenueName · @reservation.StartTime.ToString("MM-dd HH:mm")
+                    </option>
+                }
+            </select>
+            <span asp-validation-for="SourceReservationId" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="TargetReservationId" class="form-label">对方预约编号</label>
+            <input asp-for="TargetReservationId" class="form-control" />
+            <span asp-validation-for="TargetReservationId" class="text-danger"></span>
+            <div class="form-text">请填写对方“已通过”的预约编号；对方登录后在“我的预约”里能看到编号。</div>
+        </div>
+        <button type="submit" class="btn btn-primary">提交调换申请</button>
+        <a class="btn btn-link" asp-area="" asp-controller="Swaps" asp-action="My">查看我的调换</a>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

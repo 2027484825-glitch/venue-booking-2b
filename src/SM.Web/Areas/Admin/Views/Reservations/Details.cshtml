@@ -1,0 +1,141 @@
+@model AdminReservationDetailsViewModel
+@{
+    ViewData["Title"] = "预约详情";
+    var reservation = Model.Reservation;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">预约 #@reservation.Id</h1>
+    <a class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Reservations" asp-action="Index">返回列表</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="text-muted small">场地</div>
+                <div>@reservation.VenueName（@reservation.VenueType，@reservation.VenueLocation）</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">时段</div>
+                <div>@reservation.StartTime.ToString("yyyy-MM-dd HH:mm") — @reservation.EndTime.ToString("HH:mm")</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">状态</div>
+                <div>
+                    @switch (reservation.Status)
+                    {
+                        case ReservationStatus.PendingReview:
+                            <span class="badge bg-warning text-dark">待审核</span>
+                            break;
+                        case ReservationStatus.Approved:
+                            <span class="badge bg-success">已通过</span>
+                            break;
+                        case ReservationStatus.Rejected:
+                            <span class="badge bg-danger">已拒绝</span>
+                            break;
+                        case ReservationStatus.Completed:
+                            <span class="badge bg-secondary">已完成</span>
+                            break;
+                        case ReservationStatus.Cancelled:
+                            <span class="badge bg-dark">已取消</span>
+                            break;
+                    }
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">发起人</div>
+                <div>@reservation.RequesterDisplayName（@reservation.RequesterId）</div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(reservation.CancelReason))
+            {
+                <div class="col-12">
+                    <div class="text-muted small">取消原因</div>
+                    <div>@reservation.CancelReason</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<h2 class="h5">参与者名单</h2>
+<table class="table table-sm align-middle">
+    <thead>
+        <tr>
+            <th>显示名</th>
+            <th>用户编号</th>
+            <th>加入时间</th>
+            <th>身份</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var participant in reservation.Participants)
+        {
+            <tr>
+                <td>@participant.DisplayName</td>
+                <td class="text-muted small">@participant.UserId</td>
+                <td>@participant.JoinedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>
+                    @if (participant.IsInitiator)
+                    {
+                        <span class="badge bg-primary">发起人</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-light text-dark">参与者</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (reservation.Status == ReservationStatus.PendingReview)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5">审批</h2>
+            <form asp-area="Admin" asp-controller="Reservations" asp-action="Approve" asp-route-id="@reservation.Id"
+                  method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-success">通过</button>
+            </form>
+            <form asp-area="Admin" asp-controller="Reservations" asp-action="Reject" asp-route-id="@reservation.Id"
+                  method="post" class="d-inline-flex gap-2 align-items-center ms-2">
+                @Html.AntiForgeryToken()
+                <input name="reason" class="form-control form-control-sm" placeholder="拒绝原因（可选）" />
+                <button type="submit" class="btn btn-outline-danger">拒绝</button>
+            </form>
+        </div>
+    </div>
+}
+
+@if (reservation.Status == ReservationStatus.Approved)
+{
+    <form asp-area="Admin" asp-controller="Reservations" asp-action="Complete" asp-route-id="@reservation.Id"
+          method="post" class="d-inline">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-secondary">标记完成</button>
+    </form>
+}
+
+@if (reservation.IsActive)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5">管理员强制取消</h2>
+            <p class="text-muted small">强制取消不记违约，但会记录操作者、时间、原因并释放名额。</p>
+            <form asp-area="Admin" asp-controller="Reservations" asp-action="ForceCancel" asp-route-id="@reservation.Id"
+                  method="post" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <div class="col-md-6">
+                    <label for="forceReason" class="form-label">强制取消原因</label>
+                    <input id="forceReason" name="reason" class="form-control" required placeholder="例如：场地维修" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-outline-danger">强制取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

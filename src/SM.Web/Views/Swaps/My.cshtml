@@ -1,0 +1,92 @@
+@model SwapMyViewModel
+@{
+    ViewData["Title"] = "我的调换";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">我的调换</h1>
+    <a class="btn btn-outline-primary" asp-area="" asp-controller="Swaps" asp-action="Create">发起调换</a>
+</div>
+
+@if (Model.Requests.Count == 0)
+{
+    <div class="alert alert-info">还没有调换申请。</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>编号</th>
+                    <th>己方 → 对方</th>
+                    <th>状态</th>
+                    <th>发起人</th>
+                    <th>对方发起人</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model.Requests)
+                {
+                    <tr>
+                        <td>@request.Id</td>
+                        <td>
+                            #@request.SourceReservationId @request.SourceVenueName @request.SourceStartTime.ToString("MM-dd HH:mm")
+                            <span class="text-muted">→</span>
+                            #@request.TargetReservationId @request.TargetVenueName @request.TargetStartTime.ToString("MM-dd HH:mm")
+                        </td>
+                        <td>
+                            @switch (request.Status)
+                            {
+                                case SwapRequestStatus.PendingTarget:
+                                    <span class="badge bg-warning text-dark">待对方确认</span>
+                                    break;
+                                case SwapRequestStatus.Effective:
+                                    <span class="badge bg-success">已生效</span>
+                                    break;
+                                case SwapRequestStatus.Rejected:
+                                    <span class="badge bg-danger">已拒绝</span>
+                                    break;
+                                case SwapRequestStatus.Withdrawn:
+                                    <span class="badge bg-secondary">已撤回</span>
+                                    break;
+                                case SwapRequestStatus.Cancelled:
+                                    <span class="badge bg-dark">已取消</span>
+                                    break;
+                            }
+                        </td>
+                        <td>@request.SourceRequesterName</td>
+                        <td>@request.TargetRequesterName</td>
+                        <td>
+                            @if (request.Status == SwapRequestStatus.PendingTarget && request.TargetRequesterId == Model.CurrentUserId)
+                            {
+                                <form asp-action="Confirm" asp-route-id="@request.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success">确认</button>
+                                </form>
+                                <form asp-action="Reject" asp-route-id="@request.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="reason" value="" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">拒绝</button>
+                                </form>
+                            }
+                            @if (request.Status == SwapRequestStatus.PendingTarget && request.RequesterId == Model.CurrentUserId)
+                            {
+                                <form asp-action="Withdraw" asp-route-id="@request.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="reason" value="" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">撤回</button>
+                                </form>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(request.Reason))
+                            {
+                                <div class="text-muted small">@request.Reason</div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

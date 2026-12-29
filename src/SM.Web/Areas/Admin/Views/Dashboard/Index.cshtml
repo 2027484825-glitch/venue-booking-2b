@@ -1,0 +1,56 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "管理后台";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">管理后台</h1>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">待审核预约</div>
+                <div class="display-6">@Model.Dashboard.PendingCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">已通过预约</div>
+                <div class="display-6">@Model.Dashboard.ApprovedCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">启用场地</div>
+                <div class="display-6">@Model.Dashboard.ActiveVenueCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">场地管理</h2>
+                <p class="text-muted mb-3">新增、编辑、上下架场地。</p>
+                <a class="btn btn-outline-primary" asp-area="Admin" asp-controller="Venues" asp-action="Index">进入</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">预约审批</h2>
+                <p class="text-muted mb-3">查看全部预约，审批/拒绝/强制取消。</p>
+                <a class="btn btn-outline-primary" asp-area="Admin" asp-controller="Reservations" asp-action="Index">进入</a>
+            </div>
+        </div>
+    </div>
+</div>
