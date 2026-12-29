@@ -4,6 +4,7 @@
     ViewData["Section"]="";
     var court=Model.Court;
     var date=court.Day.ToString("yyyy-MM-dd");
+    var party = int.TryParse(Context.Request.Query["size"], out var n) && n > 1 ? n : (int?)null;
 }
 <a class="back" asp-action="Index" asp-route-day="@date">@Icon("ArrowLeft") 全部场地</a>
 <div class="detail">
@@ -24,11 +25,13 @@
         <div class="between"><h2>选择时段</h2><span class="location">@Icon("CalendarDays") @date</span></div>
         <partial name="_Dates" model="@(new DateStrip(Model.Today, court.Day, court.Venue.Id))" />
         @if(ViewData["Problem"]!=null){<p class="warning" role="alert">@ViewData["Problem"]</p>}
-        <div class="between slot-info"><span id="slot-total" aria-live="polite">@(court.Available==0?"当天暂无可约时段，请换个日期":$"{court.Available} 个时段可约")</span><button type="button" id="reset-party" hidden>不限人数 @Icon("X")</button></div>
+        <div class="between slot-info"><span id="slot-total" aria-live="polite">@(party.HasValue ? $"{party} 人同行 · {court.Slots.Count(s=>s.Open && s.Left>=party.Value)} 个时段可约" : court.Available==0?"当天暂无可约时段，请换个日期":$"{court.Available} 个时段可约")</span><a asp-action="Details" asp-route-id="@court.Venue.Id" asp-route-day="@date" id="reset-party" hidden="@(!party.HasValue)">不限人数 @Icon("X")</a></div>
         <div class="slot-list">
         @foreach(var s in court.Slots){
-            if(s.Open){
-                <a class="slot" data-left="@s.Left" asp-action="Book" asp-route-id="@court.Venue.Id" asp-route-hour="@s.Hour" asp-route-day="@date"><strong>@s.Range</strong><span>余 @s.Left / @court.Venue.Capacity 人</span></a>
+            if(s.Open && s.Left >= (party ?? 1)){
+                <a class="slot" data-left="@s.Left" asp-action="Book" asp-route-id="@court.Venue.Id" asp-route-hour="@s.Hour" asp-route-day="@date" asp-route-size="@party"><strong>@s.Range</strong><span>余 @s.Left / @court.Venue.Capacity 人</span></a>
+            }else if(s.Open){
+                <div class="slot" data-left="@s.Left" aria-disabled="true"><strong>@s.Range</strong><span>余 @s.Left / @court.Venue.Capacity 人 · 不足</span></div>
             }else{
                 <div class="slot" aria-disabled="true"><strong>@s.Range</strong><span>@(s.Past?"已过可约时间":"已满")</span></div>
             }

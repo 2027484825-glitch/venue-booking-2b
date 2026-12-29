@@ -92,22 +92,11 @@
     keepFilters();
   }
 
-  const size = Number(params.get('size'));
-  if (byId('slot-total') && Number.isInteger(size) && size>1) {
-    let available = 0;
-    for (const slot of document.querySelectorAll('a.slot')) {
-      if (Number(slot.dataset.left) >= size) { available++; continue; }
-      slot.removeAttribute('href');
-      slot.setAttribute('aria-disabled','true');
-      slot.querySelector('span').textContent += ' · 不足';
-    }
-    byId('slot-total').textContent = `${size} 人同行 · ${available} 个时段可约`;
-    byId('reset-party').hidden = false;
-    byId('reset-party').onclick = () => {
-      const url = new URL(location.href);
-      url.searchParams.delete('size');
-      location.replace(url);
-    };
+  if (byId('reset-party')) {
+    const reset = byId('reset-party');
+    const target = new URL(reset.href);
+    for (const key of keys) if (key!=='size' && params.has(key)) target.searchParams.set(key,params.get(key));
+    reset.href = target.href;
   }
 
   const form = byId('court-form');
@@ -187,8 +176,5 @@
       validate(false);
     }
   };
-  if (!rows.children.length && !byId('checked') && !form.querySelector('.validation-summary-errors') && Number.isInteger(size) && size<=max) {
-    for (let i=1;i<size;i++) rows.append(byId('person').content.cloneNode(true));
-  }
   validate(false);
 })();

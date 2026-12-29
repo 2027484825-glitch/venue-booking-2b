@@ -5,7 +5,8 @@ using SM.Web.ViewModels;
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions {
     Args = args, WebRootPath = Path.Combine(AppContext.BaseDirectory, "wwwroot")
 });
-builder.WebHost.UseUrls("http://127.0.0.1:5298");
+var port = builder.Configuration.GetValue("PreviewPort", 5298);
+builder.WebHost.UseUrls($"http://127.0.0.1:{port}");
 builder.Services.AddControllersWithViews(options => options.Filters.Add<PreviewLabel>());
 builder.Services.AddScoped<ICourtCatalog, PreviewCatalog>();
 var app = builder.Build();

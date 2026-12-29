@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
-const url='http://127.0.0.1:5298/courts';
+const url=`http://127.0.0.1:${Number(process.env.PreviewPort || 5298)}/courts`;
 (async()=>{
   const browser=await chromium.launch({channel:'msedge'});
   try {
@@ -42,7 +42,7 @@ const url='http://127.0.0.1:5298/courts';
     await at('.dates a').nth(1).click();
     assert.equal(await at('.dates a').nth(1).getAttribute('aria-current'),'date');
     assert(await at('a.slot[href]').evaluateAll(links=>links.length>0 && links.every(a=>Number(a.dataset.left)>=4)));
-    assert(await at('a.slot[aria-disabled=true]').count()>0);
+    assert(await at('.slot[data-left][aria-disabled=true]').count()>0);
     await sizes();await snap('party');await resize(390);await snap('party-mobile');await resize(1366);
     await at('a.slot[href]').first().click();
     assert.equal(await at('#rows select').count(),3);
@@ -53,7 +53,7 @@ const url='http://127.0.0.1:5298/courts';
     await at('button[type=submit]').click();await page.waitForSelector('#form-note:visible');
     assert.match(await at('#form-note').innerText(),/通过，共 4 人/);
     await at('a.back').click();await at('#reset-party').click();await page.waitForURL(u=>!u.searchParams.has('size'));
-    assert.equal(await at('a.slot:not([href])').count(),0);
+    assert.equal(await at('.slot[data-left][aria-disabled=true]').count(),0);
     await at('a.back').click();assert.equal(await at('article:visible').count(),2);
     assert.equal(await at('#party-size').inputValue(),'1');
     assert(!(await at('#only-open').isChecked()) && await at('#only-open').isEnabled());

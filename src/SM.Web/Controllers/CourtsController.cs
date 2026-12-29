@@ -32,13 +32,14 @@ public class CourtsController(ICourtCatalog catalog) : Controller
     }
 
     [HttpGet("{id:int}/book")]
-    public IActionResult Book(int id, DateOnly day, int? hour) => ShowForm(id, day, hour, [], false);
+    public IActionResult Book(int id, DateOnly day, int? hour, [FromQuery] int size = 1)
+        => ShowForm(id, day, hour, [], false, size);
 
     [HttpPost("{id:int}/book"), ValidateAntiForgeryToken]
     public IActionResult Check(int id, DateOnly day, int? hour, [FromForm] string[] people)
         => ShowForm(id, day, hour, people, true);
 
-    private IActionResult ShowForm(int id, DateOnly day, int? hour, string[] people, bool check)
+    private IActionResult ShowForm(int id, DateOnly day, int? hour, string[] people, bool check, int size = 1)
     {
         if (!InRange(day)) return RedirectToAction(nameof(Index));
         var court = catalog.List(day).FirstOrDefault(c => c.Venue.Id == id);
@@ -49,6 +50,19 @@ public class CourtsController(ICourtCatalog catalog) : Controller
             ViewData["Problem"] = "该时段已满、已开始或不存在，请重新选择。";
             return View("Details", new CourtDetails(catalog.Today, court));
         }
+        // GET 保留选场人数；POST 只认提交的队友 ID 和当前用户，不信任筛选参数。
+        if (!check)
+        {
+            if (!ModelState.IsValid || size < 1 || size > slot.Left)
+            {
+                ViewData["Problem"] = !ModelState.IsValid || size < 1
+                    ? "同行人数无效，请重新选择人数和时段。"
+                    : $"你选择了 {size} 人同行，此时段只剩 {slot.Left} 个名额。请换个时段，或调整同行人数。";
+                return View("Details", new CourtDetails(catalog.Today, court));
+            }
+            var rows = Enumerable.Repeat(string.Empty, size - 1).ToArray();
+            return View("Book", new BookingForm(court, slot, catalog.Current, catalog.Teammates, rows, false));
+        }
         if (people.Length >= slot.Left)
             ModelState.AddModelError("", $"人数超过本时段剩余的 {slot.Left} 个名额（含发起人），请减少队友或更换时段。");
         if (people.Any(p => p == catalog.Current.Id || !catalog.Teammates.Any(t => t.Id == p)))
@@ -56,7 +70,7 @@ public class CourtsController(ICourtCatalog catalog) : Controller
         if (people.Distinct().Count() != people.Length)
             ModelState.AddModelError("", "同一名队友只能添加一次。");
         return View("Book", new BookingForm(court, slot, catalog.Current, catalog.Teammates,
-            people.Take(court.Venue.Capacity).ToArray(), check && ModelState.IsValid));
+            people.Take(court.Venue.Capacity).ToArray(), ModelState.IsValid));
     }
 
     [HttpGet("mine")]
