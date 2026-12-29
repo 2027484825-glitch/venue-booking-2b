@@ -1,0 +1,135 @@
+@model ReservationDetailsViewModel
+@{
+    ViewData["Title"] = "预约详情";
+    var reservation = Model.Reservation;
+    var isOwner = reservation.RequesterId == Model.CurrentUserId;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">预约 #@reservation.Id</h1>
+    <a class="btn btn-outline-secondary" asp-action="My">返回我的预约</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="text-muted small">场地</div>
+                <div>@reservation.VenueName（@reservation.VenueType，@reservation.VenueLocation）</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">时段</div>
+                <div>@reservation.StartTime.ToString("yyyy-MM-dd HH:mm") — @reservation.EndTime.ToString("HH:mm")</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">状态</div>
+                <div>
+                    @switch (reservation.Status)
+                    {
+                        case ReservationStatus.PendingReview:
+                            <span class="badge bg-warning text-dark">待审核</span>
+                            break;
+                        case ReservationStatus.Approved:
+                            <span class="badge bg-success">已通过</span>
+                            break;
+                        case ReservationStatus.Rejected:
+                            <span class="badge bg-danger">已拒绝</span>
+                            break;
+                        case ReservationStatus.Completed:
+                            <span class="badge bg-secondary">已完成</span>
+                            break;
+                        case ReservationStatus.Cancelled:
+                            <span class="badge bg-dark">已取消</span>
+                            break;
+                    }
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">发起人</div>
+                <div>@reservation.RequesterDisplayName</div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(reservation.CancelReason))
+            {
+                <div class="col-12">
+                    <div class="text-muted small">取消原因</div>
+                    <div>@reservation.CancelReason</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<h2 class="h5">参与者名单</h2>
+<table class="table table-sm align-middle">
+    <thead>
+        <tr>
+            <th>显示名</th>
+            <th>加入时间</th>
+            <th>身份</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var participant in reservation.Participants)
+        {
+            <tr>
+                <td>@participant.DisplayName</td>
+                <td>@participant.JoinedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>
+                    @if (participant.IsInitiator)
+                    {
+                        <span class="badge bg-primary">发起人</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-light text-dark">参与者</span>
+                    }
+                </td>
+                <td class="text-end">
+                    @if (isOwner && reservation.IsActive && !participant.IsInitiator)
+                    {
+                        <form asp-action="RemoveParticipant" asp-route-id="@reservation.Id" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="participantUserId" value="@participant.UserId" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">移除</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (isOwner && reservation.IsActive)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5">添加参与者</h2>
+            <form asp-action="AddParticipant" asp-route-id="@reservation.Id" method="post" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <div class="col-md-6">
+                    <label for="userInput" class="form-label">用户名或邮箱</label>
+                    <input id="userInput" name="userInput" class="form-control" placeholder="例如 user2@campus.local" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (isOwner && reservation.IsActive)
+{
+    <form asp-action="Cancel" asp-route-id="@reservation.Id" method="post" class="d-inline">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-danger">取消预约</button>
+    </form>
+}
+
+@if (isOwner && reservation.Status == ReservationStatus.Approved)
+{
+    <a class="btn btn-outline-primary"
+       asp-area="" asp-controller="Swaps" asp-action="Create"
+       asp-route-sourceReservationId="@reservation.Id">发起跨场地调换</a>
+}

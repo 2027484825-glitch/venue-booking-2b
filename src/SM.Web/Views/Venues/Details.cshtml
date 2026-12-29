@@ -1,0 +1,70 @@
+@model VenueDetailsViewModel
+@{
+    ViewData["Title"] = Model.Venue.Name;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-1">@Model.Venue.Name</h1>
+        <p class="text-muted mb-0">@Model.Venue.Type · @Model.Venue.Location</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-area="" asp-controller="Venues" asp-action="Index">返回列表</a>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <input type="hidden" name="id" value="@Model.Venue.Id" />
+    <div class="col-auto">
+        <label for="date" class="form-label">日期</label>
+        <input id="date" name="date" type="date" class="form-control" value="@Model.Date.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">查看时段</button>
+    </div>
+</form>
+
+@if (Model.Slots.Count == 0)
+{
+    <div class="alert alert-info">该日期暂无时段。</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>时段</th>
+                    <th>容量</th>
+                    <th>已占</th>
+                    <th>剩余</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var slot in Model.Slots)
+                {
+                    <tr>
+                        <td>@slot.StartTime.ToString("HH:mm") — @slot.EndTime.ToString("HH:mm")</td>
+                        <td>@slot.Capacity</td>
+                        <td>@slot.OccupiedCount</td>
+                        <td>@slot.Remaining</td>
+                        <td>
+                            @if (slot.IsStarted)
+                            {
+                                <span class="badge bg-secondary">已开场</span>
+                            }
+                            else if (slot.IsFull)
+                            {
+                                <span class="badge bg-danger">已满</span>
+                            }
+                            else
+                            {
+                                <a class="btn btn-sm btn-primary"
+                                   asp-area="" asp-controller="Reservations" asp-action="Create" asp-route-slotId="@slot.Id">预约</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
