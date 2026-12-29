@@ -22,7 +22,7 @@
 
 | 编号 | 任务 | 交付物 | 状态 | 下一步 |
 |------|------|--------|------|--------|
-| D1-L1 | 建仓库、分支保护、加成员 | 仓库、main 保护、dev 分支、成员权限 | 进行中：仓库已建，dev 分支存在；main 未保护，成员待确认 | 按 `docs/team/git-workflow.md` 完成 main 保护/加成员；仓库地址已记录 |
+| D1-L1 | 建仓库、分支保护、加成员 | 仓库、main 保护、dev 分支、成员权限 | 进行中：main 已保护，dev 已含 D1；成员 2/4 | 等两名组员接受邀请；仓库地址已记录 |
 | D1-L2 | 确认卡2-B 分工与路线B | 分工表、路线确认 | 初稿完成 | D1 站会宣读并确认 |
 | D1-L3 | AI 使用规范宣讲 | `docs/ai-guideline.md` + 站会记录 | 初稿完成 | 宣讲、答疑、全员确认 |
 | D1-L4 | 主持 D1 站会并整理纪要 | `docs/standup.md` D1 四问 + 决议 + 行动项 | 初稿完成 | 补齐实际卡点/记录人签名与组内确认 |
@@ -36,9 +36,9 @@
 
 | 编号 | 任务 | 交付物 | 状态 | 下一步 |
 |------|------|--------|------|--------|
-| D1-G1 | 识别实体/值对象/聚合 | 实体清单、状态机草案 | 待开始 | 与需求说明对齐 |
-| D1-G2 | ER 图 | `docs/design/er.md` | 待开始 | D1 下午评审 |
-| D1-G3 | R1—R5 边界案例表 | `docs/design/rules-boundary.md` | 待开始 | 每条规则至少一个预期失败用例 |
+| D1-G1 | 识别实体/值对象/聚合 | 实体清单、状态机草案 | 初稿完成（含在 er.md） | 与需求说明对齐 |
+| D1-G2 | ER 图 | `docs/design/er.md` | 初稿完成（已合入 dev） | D1 评审/双人复核 |
+| D1-G3 | R1—R5 边界案例表 | `docs/design/rules-boundary.md` | 初稿完成（待双人复核） | 卢柳妍/第二位组员复核 |
 | D1-G4 | 领域接口清单 | `docs/design/domain-interfaces.md` | 待开始 | D2 开工会使用 |
 
 ### 2.3 周子然
@@ -73,11 +73,11 @@
 | 验收项 | 负责人 | 状态 | 证据 |
 |--------|--------|------|------|
 | 需求说明 | 卢柳妍 | 初稿 | `docs/requirements/requirements.md` |
-| ER 图 | 高鑫杰 | 待提交 | `docs/design/er.md` |
+| ER 图 | 高鑫杰 | 已提交（待复核） | `docs/design/er.md` |
 | 分工表 | 卢柳妍 | 初稿 | `docs/team/division.md` |
-| R1—R5 边界案例表 | 高鑫杰 | 待提交 | `docs/design/rules-boundary.md` |
+| R1—R5 边界案例表 | 高鑫杰 | 已提交（待复核） | `docs/design/rules-boundary.md` |
 | 页面清单/原型 | 叶娴雅 | 待提交 | `docs/design/pages.md` |
-| 仓库可用 | 卢柳妍 | 进行中：仓库已建，待保护 main/加成员 | 仓库地址：https://github.com/2027484825-glitch/venue-booking-2b；分支保护截图待补 |
+| 仓库可用 | 卢柳妍 | 进行中：main 已保护，成员 2/4 | 仓库地址：https://github.com/2027484825-glitch/venue-booking-2b；分支保护已设置 |
 | 微课选题登记 | 卢柳妍 | 初稿 | 微课索引表/`metadata.yaml` |
 | 站会纪要 | 卢柳妍 | 初稿 | `docs/standup.md` |
 
