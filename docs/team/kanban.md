@@ -30,7 +30,7 @@
 | D1-L5 | 需求说明 | `docs/requirements/requirements.md` | 初稿完成 | D1 站会确认口径 |
 | D1-L6 | 进度看板 | `docs/team/kanban.md` | 初稿完成 | 收工前更新状态 |
 | D1-L7 | 主持 R1—R5 边界讨论 | 会议纪要、待确认清单 | 初稿完成 | 与高鑫杰的边界案例表对齐 |
-| D1-L8 | 个人微课选题登记 | `docs/microcourse/202421054032/metadata.yaml`、`registration.md` | 初稿完成 | 报学习委员；确认同题人数 |
+| D1-L8 | 个人微课选题登记 | `docs/microcourse/202421054032/metadata.yaml`、`registration.md` | 已完成（G1：Git 分支策略与冲突解决） | 报学习委员；G1 与周子然 D7 不冲突 |
 | D1-L9 | D1 工作日志/AI 记录 | `docs/personal/202421054032/worklog.md`、`docs/ai-log/202421054032.md` | 初稿完成 | 按实际回复补充真实操作 |
 
 ### 2.2 高鑫杰
@@ -65,7 +65,7 @@
 | 编号 | 任务 | 交付物 | 状态 | 下一步 |
 |------|------|--------|------|--------|
 | D1-A1 | 晚上：站会纪要、AI 记录、个人工作日志 | 各自文件 | 已完成（四人均有；高鑫杰已合并 dev） | 保持每日更新 |
-| D1-A2 | 个人微课选题登记 | 微课索引表 | 已完成（四人均已登记；高鑫杰已合并 dev） | 报学习委员 |
+| D1-A2 | 个人微课选题登记 | 微课索引表 | 已完成（卢柳妍 G1、高鑫杰 D5、周子然 D7、叶娴雅 B1） | 报学习委员 |
 | D1-A3 | 每日 commit/push | Git 历史 | 已完成（卢柳妍、高鑫杰、叶娴雅、周子然均有提交） | 保持每日提交 |
 | D1-A4 | D1 验收自查 | 验收清单 | 待补（指导教师、手签、Q1/Q4 教师确认） | 对照检查表补齐 |
 
@@ -73,14 +73,14 @@
 
 | 验收项 | 负责人 | 状态 | 证据 |
 |--------|--------|------|------|
-| 需求说明 | 卢柳妍 | 初稿 | `docs/requirements/requirements.md` |
-| ER 图 | 高鑫杰 | 已提交（待复核） | `docs/design/er.md` |
-| 分工表 | 卢柳妍 | 初稿 | `docs/team/division.md` |
-| R1—R5 边界案例表 | 高鑫杰 | 已提交（待复核） | `docs/design/rules-boundary.md` |
+| 需求说明 | 卢柳妍 | 已确认 | `docs/requirements/requirements.md` |
+| ER 图 | 高鑫杰 | 已提交（D1 评审） | `docs/design/er.md` |
+| 分工表 | 卢柳妍 | 已确认 | `docs/team/division.md` |
+| R1—R5 边界案例表 | 高鑫杰 | 已复核（Q1/Q4 待教师确认） | `docs/design/rules-boundary.md` |
 | 页面清单/原型 | 叶娴雅 | 已提交（feature/web-ui） | `docs/design/pages.md` |
 | 仓库可用 | 卢柳妍 | 已完成：main 已保护，成员 4/4 | 仓库地址：https://github.com/2027484825-glitch/venue-booking-2b；分支保护已设置 |
-| 微课选题登记 | 卢柳妍 | 初稿 | 微课索引表/`metadata.yaml` |
-| 站会纪要 | 卢柳妍 | 初稿 | `docs/standup.md` |
+| 微课选题登记 | 卢柳妍 | 已完成（G1） | 微课索引表/`metadata.yaml` |
+| 站会纪要 | 卢柳妍 | 已记录 | `docs/standup.md` |
 
 ## 4. 里程碑总览
 
