@@ -124,7 +124,7 @@ AI 可以快速给出文档框架和清单，但业务口径（尤其是 R4 期�
 - 迁移：`dotnet ef database update` 成功，表清单无 `Participant`；见 `docs/design/database.md`。
 - 分层：`docs/design/layer-check-report.md`，PASS 15/0/0。
 - 测试：`tests/SM.Domain.Tests`、`tests/SM.Application.Tests` 编译通过；控制台冒烟 `ALL PASS`。
-- Git 提交：【待补：D2 commit hash】。
+- Git 提交：`a61b695`（Domain/R1—R5/领域测试）、`01cc370`（Application/Infrastructure/Web/Admin）、`63657b6`（D2 文档）。
 
 ### 反思
 
