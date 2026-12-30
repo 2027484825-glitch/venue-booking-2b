@@ -1,0 +1,73 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+
+const string scheme = CookieAuthenticationDefaults.AuthenticationScheme;
+var builder = Host.CreateDefaultBuilder(args);
+builder.ConfigureWebHostDefaults(web =>
+{
+    web.UseUrls("http://127.0.0.1:5281");
+    web.ConfigureServices(services =>
+    {
+        services.AddRouting();
+        services.AddDataProtection().UseEphemeralDataProtectionProvider();
+        services.AddAuthentication(scheme).AddCookie(o =>
+        {
+            o.Cookie.Name = "B1.Demo";
+            o.LoginPath = "/login";
+            o.AccessDeniedPath = "/denied";
+        });
+        services.AddAuthorization();
+    });
+    web.Configure(app =>
+    {
+        app.UseRouting();
+        // 只在本机教学实验中用参数切换顺序。两条管道共享端点、策略与 Cookie。
+        app.UseWhen(c => c.Request.Query["order"] == "reversed", branch =>
+        {
+            Observe(branch);
+            branch.UseAuthorization();
+            branch.UseAuthentication();
+        });
+        app.UseWhen(c => c.Request.Query["order"] != "reversed", branch =>
+        {
+            branch.UseAuthentication();
+            Observe(branch);
+            branch.UseAuthorization();
+        });
+        app.UseEndpoints(routes =>
+        {
+            routes.MapGet("/", () => Results.File(Path.Combine(AppContext.BaseDirectory, "index.html"), "text/html; charset=utf-8"));
+            routes.MapGet("/login", () => Results.Text("请先登录"));
+            routes.MapGet("/denied", () => Results.Text("当前身份无管理员权限"));
+            routes.MapPost("/login", async (HttpContext c) =>
+            {
+                var claims = new[] { new Claim(ClaimTypes.Name, "Student"), new Claim(ClaimTypes.Role, "Student") };
+                await c.SignInAsync(scheme, new ClaimsPrincipal(new ClaimsIdentity(claims, scheme)));
+                return Results.NoContent();
+            });
+            routes.MapPost("/logout", async (HttpContext c) =>
+            {
+                await c.SignOutAsync(scheme);
+                return Results.NoContent();
+            });
+            routes.MapGet("/session", (HttpContext c) => Results.Text(c.User.Identity?.Name ?? "Guest"));
+            routes.MapGet("/my-bookings", (HttpContext c) =>
+            {
+                c.Response.Headers["X-B1-Endpoint"] = "bookings";
+                return Results.Text("羽毛球馆 · 03 号场地 · 18:00 至 19:00");
+            }).RequireAuthorization();
+            routes.MapGet("/admin", () => Results.Text("管理后台"))
+                .RequireAuthorization(policy => policy.RequireRole("Admin"));
+        });
+    });
+});
+await builder.Build().RunAsync();
+
+static void Observe(IApplicationBuilder branch) => branch.Use(async (ctx, next) =>
+{
+    ctx.Response.Headers["X-B1-Before-Authorization"] = ctx.User.Identity?.Name ?? "Guest";
+    ctx.Response.Headers["Cache-Control"] = "no-store";
+    await next();
+});

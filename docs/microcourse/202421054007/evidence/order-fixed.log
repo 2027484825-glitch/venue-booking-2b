@@ -1,0 +1,28 @@
+2026-12-29T15:27:26.2428672+08:00 | original=False | redirects disabled
+XHR /session | 200 | Location=- | before=Guest | endpoint=-
+  Session endpoint identity: Guest
+XHR /session?order=reversed | 200 | Location=- | before=Guest | endpoint=-
+  Session endpoint identity: Guest
+GET /my-bookings | 302 | Location=/login?ReturnUrl=%2Fmy-bookings | before=Guest | endpoint=-
+GET /my-bookings?order=reversed | 302 | Location=/login?ReturnUrl=%2Fmy-bookings%3Forder%3Dreversed | before=Guest | endpoint=-
+GET /login?ReturnUrl=%2Fmy-bookings | 200 | Location=- | before=Guest | endpoint=-
+  Login form present: True
+POST /login?ReturnUrl=%2Fmy-bookings | 302 | Location=/my-bookings | before=Guest | endpoint=-
+  B1.Demo cookie issued (value omitted)
+XHR /session | 200 | Location=- | before=Student | endpoint=-
+  Session endpoint identity: Student
+XHR /session?order=reversed | 200 | Location=- | before=Guest | endpoint=-
+  Session endpoint identity: Student
+GET /my-bookings | 200 | Location=- | before=Student | endpoint=bookings
+GET /my-bookings?order=reversed | 302 | Location=/login?ReturnUrl=%2Fmy-bookings%3Forder%3Dreversed | before=Guest | endpoint=-
+GET /my-bookings | 200 | Location=- | before=Student | endpoint=bookings
+GET /admin | 302 | Location=/denied?ReturnUrl=%2Fadmin | before=Student | endpoint=-
+GET /admin?order=reversed | 302 | Location=/login?ReturnUrl=%2Fadmin%3Forder%3Dreversed | before=Guest | endpoint=-
+XHR /my-bookings?order=reversed | 401 | Location=/login?ReturnUrl=%2Fmy-bookings%3Forder%3Dreversed | before=Guest | endpoint=-
+XHR /admin | 403 | Location=/denied?ReturnUrl=%2Fadmin | before=Student | endpoint=-
+POST /logout | 204 | Location=- | before=Student | endpoint=-
+GET /my-bookings | 302 | Location=/login?ReturnUrl=%2Fmy-bookings | before=Guest | endpoint=-
+POST /login | 204 | Location=- | before=Guest | endpoint=-
+  B1.Demo cookie issued (value omitted)
+GET /my-bookings | 200 | Location=- | before=Student | endpoint=bookings
+PASS: 19 observations matched the specified version.

@@ -8,9 +8,9 @@ domain: "B. ASP.NET Core 核心"
 is_custom: false
 duration_min: null
 difficulty: 2
-summary: "用同一份登录 Cookie 对照授权前的身份和访问结果，解释认证与授权的执行顺序。"
+summary: "先认证再授权。只测公开接口，两个 200 可能掩盖顺序错误。"
 keywords: ["中间件管道", "身份认证", "授权", "Cookie", "短路"]
-ai_pitfall: "只检查公开接口的状态码，可能漏掉授权检查时身份未就绪的问题。"
+ai_pitfall: "初版登录页缺少表单，登录后又用 204 覆盖了回跳响应。"
 video_url: ""
 repo_path: "docs/microcourse/202421054007/"
 has_ai_experiment: true
