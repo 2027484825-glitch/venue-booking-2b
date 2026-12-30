@@ -3,7 +3,7 @@
 > 项目：卡2 体育场馆预约 · 路线B
 > 编写：卢柳妍
 > 版本：D2 设计稿
-> 状态：D2 站会评审；Identity 完整实现按计划在 D3—D4 落地，本文件先冻结角色、账号、授权与密钥方案。
+> 状态：D2 已实现并合入 dev（`AccountController`、`IdentitySeeder`、`Program.cs`、`ApplicationUser`）；本文件作为角色、账号、授权与密钥的设计记录。D3—D4 继续做页面联调、越权和锁定测试。
 
 ## 1. 目标
 
