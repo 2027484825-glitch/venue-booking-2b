@@ -107,8 +107,6 @@ public sealed class ReservationService : IReservationService
         {
             await using var transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
-            slot.EnsureBookable(now);
-            slot.Reserve(1);
             var reservation = Reservation.Create(slot, currentUserId, currentDisplayName, now);
 
             var seenInputs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -152,9 +150,10 @@ public sealed class ReservationService : IReservationService
                 }
 
                 reservation.AddParticipant(user.Id, user.DisplayName, slot.Capacity, now);
-                slot.Reserve(1);
             }
 
+            // 名单全部通过后再一次性占位，避免失败的申请改变同一上下文中的余量。
+            slot.Reserve(reservation.Participants.Count);
             await _reservations.AddAsync(reservation, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
@@ -313,6 +312,8 @@ public sealed class ReservationService : IReservationService
         {
             await using var transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
+            // 其他订单也会占用该时段。先检查总余量，再修改已跟踪的名单。
+            reservation.VenueSlot.EnsureCapacity(1);
             reservation.AddParticipant(user.Id, user.DisplayName, reservation.VenueSlot.Capacity, now);
             reservation.VenueSlot.Reserve(1);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
