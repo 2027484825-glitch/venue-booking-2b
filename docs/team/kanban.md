@@ -129,8 +129,8 @@
 
 | 编号 | 任务 | 交付物 | 状态 | 下一步 |
 |------|------|--------|------|--------|
-| D2-Z1 | 复核 DbContext/JSON/迁移/种子 | 数据层复核 | 【待填】 | SQL Server 验证 |
-| D2-Z2 | SQL Server 查询翻译/并发 | 验证记录 | 【待填】 | D3/D5 |
+| D2-Z1 | 复核 DbContext/JSON/迁移/种子 | [数据库复验](../design/d2-sqlserver-check.md) · `a5fb537`、`ebe747c` | 已完成。空库迁移通过，重复初始化保持 294 段，缺失的首尾两段可补齐 | D3 联调时核对实际排期 |
+| D2-Z2 | SQL Server 查询翻译/并发 | [D2SqlCheck](../../tools/D2SqlCheck/Program.cs) · `ebe747c` | 已完成 D2 数据层验证。OPENJSON 查询命中 1/1/0 条，旧版本写入被拒绝，回滚后占位为 0 | D3 联调并发抢位和提示，D5 留存 50 并发压测证据 |
 
 ### 6.4 叶娴雅
 
@@ -144,7 +144,7 @@
 | 验收项 | 负责人 | 状态 | 证据 |
 |--------|--------|------|------|
 | 四层解决方案可构建 | 卢柳妍 | 已完成 | `dotnet build VenueBooking.slnx` |
-| 数据库迁移/种子 | 卢柳妍基线 / 周子然复核 | 基线已完成；待周项目复核 | `Migrations/InitialCreate`、`sys.tables` |
+| 数据库迁移/种子 | 卢柳妍基线 / 周子然复核 | 已完成 SQL Server 复验 | [首次迁移、重复初始化及缺段补齐](../design/d2-sqlserver-check.md) |
 | Identity/Admin 代码 | 卢柳妍 | 已完成 | `AccountController`、`Areas/Admin` |
 | 测试计划/用例 | 卢柳妍 | 已完成 | `docs/test/` |
 | 分层检查 | 卢柳妍 | 已完成：PASS 15/0/0 | `docs/design/layer-check-report.md` |
