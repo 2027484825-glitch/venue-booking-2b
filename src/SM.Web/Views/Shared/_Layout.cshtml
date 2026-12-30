@@ -9,12 +9,18 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SM.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/court/site.css" asp-append-version="true" />
 </head>
-<body>
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var admin = ViewContext.RouteData.Values["area"]?.ToString() == "Admin";
+    var booking = !admin && (controller == "Venues" || controller == "Reservations");
+}
+<body class="@(admin ? "" : "campus")" data-page="@controller">
     <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-lg navbar-dark campus-nav">
             <div class="container">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">校园体育场馆预约</a>
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index"><span class="court-mark" aria-hidden="true"></span>场间 <small>校园体育</small></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="切换导航">
                     <span class="navbar-toggler-icon"></span>
@@ -22,21 +28,21 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Venues" asp-action="Index">场地列表</a>
+                            <a class="nav-link" aria-current="@(!admin && controller == "Venues" ? "page" : null)" asp-area="" asp-controller="Venues" asp-action="Index">场地预约</a>
                         </li>
                         @if (SignInManager.IsSignedIn(User))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Reservations" asp-action="My">我的预约</a>
+                                <a class="nav-link" aria-current="@(!admin && controller == "Reservations" ? "page" : null)" asp-area="" asp-controller="Reservations" asp-action="My">我的预约</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Swaps" asp-action="My">我的调换</a>
+                                <a class="nav-link" aria-current="@(controller == "Swaps" ? "page" : null)" asp-area="" asp-controller="Swaps" asp-action="My">我的调换</a>
                             </li>
                         }
                         @if (User.IsInRole(RoleNames.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">管理后台</a>
+                                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">管理后台</a>
                             </li>
                         }
                     </ul>
@@ -44,22 +50,22 @@
                         @if (SignInManager.IsSignedIn(User))
                         {
                             <li class="nav-item">
-                                <span class="nav-link text-dark">@User.Identity?.Name</span>
+                                <span class="nav-link">@User.Identity?.Name</span>
                             </li>
                             <li class="nav-item">
                                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="nav-link btn btn-link text-dark">退出</button>
+                                    <button type="submit" class="nav-link btn btn-link">退出</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">登录</a>
+                                <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">登录</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">注册</a>
+                                <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Register">注册</a>
                             </li>
                         }
                     </ul>
@@ -67,21 +73,22 @@
             </div>
         </nav>
     </header>
-    <div class="container">
+    <div class="container campus-content">
         <partial name="_Alerts" />
-        <main role="main" class="pb-3">
+        <main role="main" class="@(booking ? "court-app" : "pb-3")">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top campus-footer text-muted">
         <div class="container">
-            &copy; 2026 - 校园体育场馆预约（卡2-B） - <a asp-area="" asp-controller="Home" asp-action="Privacy">隐私说明</a>
+            &copy; 2026 - 校园体育场馆预约 - <a asp-area="" asp-controller="Home" asp-action="Privacy">隐私说明</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (booking) { <script src="~/court/site.js" asp-append-version="true" defer></script> }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

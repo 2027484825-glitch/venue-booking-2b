@@ -7,7 +7,8 @@ public sealed class ReservationCreateViewModel
 {
     public int VenueSlotId { get; set; }
     public VenueSlotDto? Slot { get; set; }
-    public string? ParticipantsInput { get; set; }
+    public List<string?> People { get; set; } = [];
+    public string? ParticipantsInput { get; set; } // 兼容旧页面的批量输入
 }
 
 public sealed class ReservationDetailsViewModel

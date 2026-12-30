@@ -6,7 +6,7 @@ namespace SM.Web.Controllers;
 
 public sealed class HomeController : Controller
 {
-    public IActionResult Index() => View();
+    public IActionResult Index() => RedirectToAction("Index", "Venues");
 
     public IActionResult Privacy() => View();
 

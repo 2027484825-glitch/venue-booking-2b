@@ -1,0 +1,9 @@
+@model ReservationDto
+<details class="cancel">
+    <summary>取消预约</summary>
+    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+        <strong>确认取消 #@Model.Id 的全部 @Model.ParticipantCount 个名额？</strong>
+        <p>免费取消截止：@Model.StartTime.AddHours(-2).ToString("MM-dd HH:mm")（含该时刻）。此后至开场前取消，记发起人违约 1 次。以服务端收到请求的时间为准。</p>
+        <button type="submit" class="btn danger">确认取消整单</button>
+    </form>
+</details>

@@ -1,0 +1,9 @@
+@model ValueTuple<int,string?>
+<div class="person">
+    <label for="member-@Model.Item1">参与成员 @(Model.Item1 + 1)</label>
+    <input id="member-@Model.Item1" class="form-control" type="text" name="People" value="@Model.Item2"
+           autocomplete="off" required maxlength="256" placeholder="已注册用户名或邮箱" data-participant-input data-lookup-url="@Url.Action("ParticipantInfo", "Reservations")" />
+    <button type="button" title="移除参与成员" aria-label="移除参与成员">@Icon("Trash2")</button>
+    <span class="row-error" aria-live="polite"></span>
+    <span class="person-preview" data-participant-preview aria-live="polite"></span>
+</div>

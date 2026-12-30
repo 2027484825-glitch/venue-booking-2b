@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B1 中间件管道顺序 · 体育馆预约实验台</title>
+  <style>
+    :root {
+      --text:#14263d; --sub:#4e637a; --rule:#d7e2ed; --accent:#1557c9;
+      --passed:#086957; --blocked:#b32a12; --denied:#895000; --muted:#617389;
+      --mono:Consolas, 'Liberation Mono', monospace;
+      font:15px/1.55 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+      color:var(--text); background:#f5f8fc; letter-spacing:0;
+    }
+    *{box-sizing:border-box}
+    body,h1,h2,h3,p,ol,dl,dd,pre{margin:0}
+    button,a{touch-action:manipulation;cursor:pointer}
+    button,a,.flex,.brand,.mark,.status,.letter,.badge,.bubble{display:inline-flex;align-items:center;gap:8px}
+    svg{flex:none;width:18px;height:18px;vertical-align:middle}
+    button{
+      font:inherit;font-weight:600;font-size:14px;color:inherit;white-space:nowrap;background:none;
+      border:1px solid transparent;border-radius:6px;justify-content:center;height:39px;padding:0 13px;
+      transition:background .16s,color .16s,box-shadow .16s;
+    }
+    button:hover:not(:disabled){background:#e9f2ff;color:var(--accent)}
+    button:disabled{opacity:.55;cursor:default}
+    :focus-visible{outline:3px solid #175bb9;outline-offset:3px}
+    a{color:var(--accent);text-underline-offset:4px;gap:4px}
+    a svg{width:15px;height:15px}
+    code,pre{font-family:var(--mono)}
+    [hidden]{display:none!important}
+    .frame{width:min(1140px,92%);margin:auto}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .separator{height:20px;width:1px;background:var(--rule);margin:0 9px}
+    header{background:white;border-bottom:1px solid var(--rule);border-top:4px solid #103f91}
+    .nav{height:68px}
+    .brand{font:700 20px 'Segoe UI',sans-serif;gap:10px}
+    .mark{justify-content:center;border-radius:8px;width:35px;height:35px;color:white;background:#1557c9}
+    .mark svg{width:23px;height:23px}
+    .site{color:var(--sub);font-size:15px}
+    .tools{gap:2px;color:#3d5369}
+    .tools button{font-weight:500}
+    .square{width:39px;flex:none;padding:0}
+    [data-tip]{position:relative}
+    [data-tip]:is(:hover,:focus-visible):after{
+      position:absolute;right:0;top:calc(100% + 5px);z-index:4;content:attr(data-tip);
+      font:13px/1.5 'Microsoft YaHei',sans-serif;background:#14263d;color:white;padding:5px 9px;border-radius:5px;
+    }
+    .intro{padding:31px 0 25px}
+    h1{font-size:30px;line-height:1.35;font-weight:700}
+    .badge{font:700 14px var(--mono);color:var(--accent);background:#deebff;padding:4px 8px;border-radius:4px}
+    .title{gap:12px}
+    .intro p{margin-top:7px;color:var(--sub);font-size:16px}
+    .account{gap:18px;font-size:14px;color:var(--sub)}
+    .account svg{width:19px;height:19px}
+    #auth{width:148px;height:43px}
+    .primary{background:var(--accent);color:white;box-shadow:0 2px 4px #66012224}
+    .primary:hover:not(:disabled){background:#0b3b95;color:white}
+    .secondary{background:white;border-color:#d4cfd0;box-shadow:0 1px 2px #20121a08}
+    .toolbar{padding-bottom:16px;flex-wrap:wrap}
+    .tabs{display:inline-flex;gap:2px;background:#efeded;border-radius:7px;padding:4px}
+    .tabs button{height:34px;color:#4e637a;font-weight:500;padding:0 14px}
+    .tabs button[aria-pressed=true]{color:#1557c9;background:white;font-weight:650;box-shadow:0 1px 4px #24151e21}
+    .toolbar svg{width:16px;height:16px}
+    .endpoint{gap:9px;flex-wrap:wrap}
+    .request{gap:10px;padding-left:10px}
+    #path{font-size:15px}
+    .method{font:700 14px var(--mono);color:#1557c9}
+    #refresh{color:var(--sub);width:32px;height:32px}
+    .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    article{background:white;border:1px solid var(--rule);border-radius:8px;overflow:hidden;box-shadow:0 3px 9px #21151c06}
+    .panel-head{padding:18px 22px}
+    h2{font-size:18px;display:flex;align-items:center;gap:10px}
+    .letter,.status{justify-content:center;font-weight:700}
+    .letter{font:700 16px 'Segoe UI',sans-serif;width:28px;height:28px;border-radius:6px;background:#292529;color:white}
+    #reverse .letter{background:#1557c9}
+    .status{color:var(--tone);background:var(--wash);padding:5px 10px;border-radius:5px;font:700 14px var(--mono);gap:6px;min-height:29px}
+    .status svg{width:16px;height:16px}
+    [data-tone=ok]{--tone:var(--passed);--wash:#eef3f9}
+    [data-tone=stop]{--tone:var(--blocked);--wash:#ffede9}
+    [data-tone=deny]{--tone:var(--denied);--wash:#fff3d9}
+    [data-tone=wait]{--tone:var(--sub);--wash:#f3f7fc}
+    .pipeline{
+      display:grid;grid-template-columns:repeat(3, minmax(0,1fr));align-items:start;
+      background:radial-gradient(#e6e2e0 .85px,transparent .95px) center / 13px 13px,#fbfafa;
+      border-block:1px solid #e9e6e5;list-style:none;padding:25px 12px 21px;
+    }
+    .node{position:relative;text-align:center;display:grid;justify-items:center;gap:2px}
+    .bubble{width:56px;height:56px;justify-content:center;position:relative;margin-bottom:9px;border-radius:50%;
+      background:white;color:var(--color);border:1.5px solid var(--line);box-shadow:0 3px 7px #2718220b}
+    .bubble>svg{width:27px;height:27px}
+    .route{--color:#213e57;--line:#cec6ca}
+    .identify{--color:#1557c9;--line:#a5c4ef}
+    .authorize{--color:#81590f;--line:#ddc398}
+    .node.stopped{--color:var(--tone);--line:var(--tone)}
+    .node.stopped .bubble{background:var(--wash)}
+    .signal{position:absolute;right:-4px;bottom:-1px;display:grid;place-items:center;background:var(--accent);border:2px solid white;color:white;width:21px;height:21px;border-radius:50%}
+    .signal svg{width:12px;height:12px;stroke-width:3}
+    .stopped .signal{background:var(--tone)}
+    .node strong{font-size:16px}
+    .node small{font-size:14px;color:var(--sub)}
+    .stopped small{color:var(--tone);font-weight:600}
+    .inactive{color:#6b6668;--color:#746f70;--line:#d8d3d5}
+    .inactive .bubble{box-shadow:none;border-style:dashed}
+    .inactive .signal,.anonymous .signal{background:#706b6e}
+    .connector{position:absolute;top:27px;left:calc(50% + 38px);width:calc(100% - 76px);border-top:2px solid #b79466;color:#976a30}
+    .connector svg{position:absolute;right:-6px;top:-10px;stroke-width:2.5}
+    .stopped .connector,.inactive .connector{border-top:2px dashed #cfc9ca;color:#a59c9d}
+    .code-view{padding:0;background:#102942;display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-height:168px}
+    .code-view .node{display:flex;align-items:center;text-align:left;gap:16px;padding:0 21px;min-height:40px;color:#fffbfb}
+    .code-view .node code{font-size:16px;overflow-wrap:anywhere}
+    .code-view .node i{color:#b5acb2;font:14px var(--mono)}
+    .code-view .node em{color:#ffdc98;margin-left:auto;font-style:normal;font-size:14px;flex:none}
+    .code-view .stopped{background:#533333}
+    .code-view .stopped em{color:#ffc3ac}
+    .code-view .inactive,.code-view .inactive em{color:#9bb3ca}
+    .report{padding:14px 22px 17px}
+    dl{display:grid;grid-template-columns:1fr 1fr;padding:0 0 13px}
+    dl div+div{border-left:1px solid var(--rule);padding-left:22px}
+    dt{color:var(--sub);font-size:13px;margin-bottom:2px}
+    dd{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+    dd span{color:#6e666a;font:14px var(--mono);margin-left:9px}
+    output{display:flex;align-items:center;gap:9px;color:var(--tone);line-height:1.5;border-top:1px solid #ebe8e7;padding-top:13px;font-size:15px;font-weight:500}
+    .insight{margin-top:22px;border-left:3px solid #1557c9;padding:2px 0 2px 18px;gap:22px;min-height:64px}
+    h3{font-size:16px;margin-bottom:4px}
+    #explain{font-size:15px;color:#51494e;line-height:1.7;max-width:820px}
+    .controls{flex:none}
+    #step{min-width:124px;color:#1557c9;border-color:#90b4e8}
+    footer{margin:22px 0;border-top:1px solid var(--rule);padding-top:15px;font-size:14px;color:var(--sub)}
+    footer .flex{gap:15px;flex-wrap:wrap}
+    #detail{padding:0;gap:9px}
+    #trace{overflow-wrap:anywhere}
+    .trace{background:#f0f5fa;padding:18px 20px;margin:12px 0;font:14px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+    #notice:not(:empty){padding:11px 14px;color:#9c3828;background:#ffede9;margin-bottom:14px}
+    dialog{border:none;border-radius:8px;padding:25px;width:min(560px,92%);color:var(--text);box-shadow:0 16px 60px #24151a33}
+    dialog::backdrop{background:#211a1d66}
+    dialog p{color:#51494e;margin:7px 0 15px;line-height:1.8}
+    dialog h3{margin-top:15px}
+    dialog code{overflow-wrap:anywhere;color:#1557c9}
+    @media(min-width:901px) and (max-height:800px){
+      .nav{height:56px}.intro{padding:17px 0}.toolbar{padding-bottom:12px}.panel-head{padding:13px 18px}
+      .pipeline:not(.code-view){padding:16px 10px}.report{padding:12px 18px}dl{padding-bottom:10px}output{padding-top:10px}
+      .insight,footer{margin-top:16px}footer{padding-top:10px}.code-view{min-height:154px}
+    }
+    @media(max-width:1000px){
+      .compare{gap:12px}.panel-head,.report{padding:15px}.pipeline:not(.code-view){padding-inline:4px}
+      .code-view .node{gap:8px;padding:0 10px}.code-view .node code{font-size:14px}.intro p{font-size:15px}
+      .account{gap:10px}.insight{gap:10px}.frame{width:94%}
+    }
+    @media(max-width:820px){
+      .frame{width:92%}.intro,.insight{align-items:flex-start;flex-direction:column}.intro{padding:20px 0 14px}
+      .account{justify-content:space-between;width:100%}.site,.nav .separator{display:none}.nav{height:58px}
+      h1{font-size:24px}.brand{font-size:18px}.compare{grid-template-columns:minmax(0,1fr)}
+      .endpoint{display:contents}.request{order:3;flex-basis:100%;padding:0}.toolbar{gap:8px;padding-bottom:10px}
+      #refresh{margin-left:auto}.tabs button{font-size:14px;padding:0 10px}.insight{padding-left:12px}
+      .pipeline:not(.code-view){padding:16px 5px}.code-view{min-height:145px}.report{padding:12px 15px}
+      .connector{left:calc(50% + 32px);width:calc(100% - 64px);top:23px}.bubble{width:48px;height:48px}
+      .node strong,output{font-size:14px}.node small{font-size:13px}footer .row{align-items:flex-start;flex-direction:column}
+      .tools button{padding:0 7px}.tools{gap:0}#step{min-width:110px}
+    }
+    @media(max-width:490px){
+      .tabs button{padding:0 9px;gap:5px}.views button{width:37px;padding:0}.views span{display:none}
+      .status{font-size:12px;padding:4px 6px;gap:3px}h2{font-size:16px;gap:6px}
+      .row{gap:8px}.panel-head{padding:13px 12px}.letter{width:24px;height:24px;font-size:14px}
+      .account{margin-top:5px}.node small{font-size:12px}dd{font-size:14px}dd span{font-size:12px;margin-left:5px}
+      dl div+div{padding-left:12px}.code-view .node code{font-size:13px}.code-view .node i{display:none}
+      .code-view .node em{font-size:12px}.intro p{font-size:14px}.intro{padding-top:15px}.toolbar .tabs{padding:3px}
+      footer .flex{gap:9px}.intro p{line-height:1.65}.nav .mark{width:30px;height:30px}
+    }
+    @media(max-width:370px){
+      .tabs button{padding-inline:6px}.views button{width:30px}.tools button span{display:none}.status svg{display:none}
+      .brand{font-size:16px}.node small{font-size:11px}.code-view .node{padding:0 5px;gap:4px}.panel-head{padding-inline:9px}
+    }
+    .chapters{display:flex;gap:30px;border-bottom:1px solid var(--rule);margin:8px 0 0}
+    .chapters button{height:50px;border-radius:0;padding:0 3px;border-bottom:3px solid transparent;color:#4e637a;font-size:16px}
+    .chapters button[aria-pressed=true]{border-bottom-color:var(--accent);color:var(--accent)}
+    .chapters b,.mono{font:600 14px var(--mono)}
+    .chapter-title{padding:26px 0 20px;display:flex;align-items:center;gap:18px;justify-content:space-between}
+    .chapter-title p{color:var(--sub);font-size:16px;margin-top:8px;max-width:790px}
+    .journey{border:1px solid #cedced;border-radius:8px;overflow:hidden;background:white}
+    .journey-top{padding:12px 22px;background:#103f91;color:white;flex-wrap:wrap}
+    .journey-top strong svg{color:#ffcd55;width:21px;height:21px}
+    .court{display:flex;align-items:center;gap:15px;font:600 15px var(--mono);color:#ffe4a5}
+    .court:before{content:'';width:53px;height:24px;border:1px solid currentColor;background:linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;outline:1px solid currentColor;outline-offset:-5px}
+    .court b{border-left:1px dashed #e4b6ba;padding-left:15px}
+    .chapter-title .readout{border-left:2px solid #0a7d73;padding-left:14px;white-space:nowrap}
+    .chapter-title .readout strong{display:block;color:#193656;font-size:16px}
+    .chapters b{color:#526883}.chapters [aria-pressed=true] b{color:var(--accent)}
+    .chapters button[aria-pressed=true]{font-weight:700}
+    .question button[aria-pressed=true]{background:#103f91;color:white;border-color:#103f91}
+    .caption .excerpt{border-left:3px solid #daa134}
+    .stations li.done .connector{border-color:#976a30}
+    .stations [aria-current=step] strong{font-weight:750}
+    .insight{border-left-color:#b98523}
+    @media(max-width:960px){.court{display:none}.chapter-title .readout{display:none}}
+    @media(max-width:660px){
+      .toolbar .tabs:not(.views){width:100%}
+      .toolbar .tabs:not(.views) button{flex:1;padding:0 2px;font-size:13px;gap:4px}
+      .toolbar .request{flex-basis:auto;order:initial}
+      .toolbar .tabs:not(.views){order:-1}.toolbar .views{margin-left:auto}
+    }
+    @media(max-width:380px){.toolbar .tabs:not(.views) svg{display:none}}
+    .journey-top strong{font-size:16px}.journey-top code{color:#ffe6b4}
+    .stations{margin:0;list-style:none;display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));padding:26px 5px 22px;
+      background:radial-gradient(#cddff2 .9px,transparent 1px) center / 14px 14px,#f6faff;border-bottom:1px solid var(--rule)}
+    .stations li{position:relative;text-align:center;min-width:0}
+    .stations button{height:auto;display:inline-grid;justify-items:center;gap:3px;padding:4px 8px;color:var(--sub);width:100%}
+    .stations button:hover:not(:disabled){background:transparent}
+    .stations strong{font-size:17px}.stations small{font-size:14px;font-weight:400}
+    .stations .bubble{--color:#425e7a;--line:#c4d5e9;margin-bottom:7px}
+    .stations .done .bubble{background:#e9f2ff;--color:var(--accent);--line:#98b9f1}
+    .stations [aria-current=step] .bubble{background:#1557c9;--color:white;--line:#1557c9;box-shadow:0 0 0 6px #d9e9ff}
+    .stations [aria-current=step] strong{color:var(--accent)}
+    .stations .connector{top:33px;width:calc(100% - 96px);left:calc(50% + 48px);pointer-events:none}
+    .stations li:not(.done) .connector{border-color:#bbcee2;color:#93a9c0;border-top-style:dashed}
+    .caption{padding:24px 28px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px;align-items:center;min-height:184px}
+    .kicker{font:600 14px var(--mono);color:var(--accent);margin-bottom:8px}
+    .caption h2,.exam h2{font-size:23px;line-height:1.45;margin-bottom:8px}
+    .caption p,.exam p{font-size:17px;line-height:1.75;color:#344d66}
+    .excerpt{background:#102942;border-radius:6px;padding:17px 19px;font:16px/1.6 var(--mono);color:#ffe1a6;white-space:pre-wrap;overflow-wrap:anywhere}
+    .excerpt small{display:block;color:#d2e6fa;font:14px/1.65 'Microsoft YaHei',sans-serif;margin-bottom:10px}
+    .walk-controls{border-top:1px solid var(--rule);padding:15px 24px;flex-wrap:wrap}
+    #listen{color:var(--accent)}#voiceState{font-size:13px;color:var(--sub)}
+    .question{padding:22px 0 30px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+    .question h3{font-size:17px;margin:0 auto 0 0}.answers{flex-wrap:wrap}
+    #feedback{flex-basis:100%;color:var(--accent);font-size:16px}
+    .exam h2{margin:18px 0 10px}.exam .panel-head{padding:14px 18px}
+    .exam article p{font-size:16px;padding:15px 19px}.exam pre{border-radius:0;font-size:15px;min-height:112px}
+    .exam .trace{margin:0;padding:12px 19px;min-height:0}.exam section{margin:14px 0}.exam .excerpt{overflow-wrap:anywhere}
+    @media(min-width:821px) and (max-height:840px){
+      .exam .chapter-title{padding:16px 0 0}.exam .insight h2{margin:0 0 6px}
+      .exam .excerpt{min-height:88px;padding:12px 18px}.exam article p{padding:11px 18px}
+    }
+    .exam .source{font-size:14px;color:var(--sub);padding:10px 0 22px}
+    .exam .tabs{flex-shrink:0}.exam .bar-text{font-size:17px;font-weight:650}
+    .experiment-run{margin:12px 0;border-top:1px solid var(--rule);padding-top:16px;flex-wrap:wrap}
+    #seriesResult{font:600 15px/1.6 var(--mono);color:#0c469e;overflow-wrap:anywhere}
+    .readout{color:var(--sub);font-size:14px}.readout span{display:inline-flex;align-items:center;gap:5px}
+    .readout svg{width:16px}
+    @media(max-height:800px) and (min-width:821px){
+      .chapters{margin-top:0}.chapters button{height:46px}.chapter-title{padding:18px 0}
+      .stations{padding-block:18px 13px}.caption{padding:18px 24px;min-height:172px}.walk-controls{padding:12px 18px}
+      .intro{padding:14px 0}.experiment-run{padding-top:10px}.insight{margin-top:12px}footer{margin-top:12px}
+    }
+    @media(max-width:820px){
+      .chapters{justify-content:space-between;gap:0;margin:0}.chapters button{font-size:14px;gap:5px;height:45px}
+      .chapter-title{align-items:flex-start;flex-direction:column;gap:12px;padding:17px 0}
+      .chapter-title p{font-size:15px}.chapter-title h1{font-size:21px;text-wrap:balance}
+      .caption{grid-template-columns:1fr;padding:16px;gap:12px}.caption p,.exam p{font-size:16px}
+      .caption h2,.exam h2{font-size:20px}.stations button{padding-inline:0}.stations{padding:15px 0 10px}
+      .stations .connector{left:calc(50% + 24px);width:calc(100% - 48px);top:25px}
+      .stations .bubble{width:40px;height:40px}.stations .bubble>svg{width:21px;height:21px}
+      .stations strong{font-size:14px}.stations small{display:none}.stations .connector svg{display:none}
+      .walk-controls{padding:12px;gap:4px}.walk-controls button,.answers button{padding-inline:9px;font-size:14px}
+      .journey-top{padding:11px 13px;gap:5px}.journey-top strong,.journey-top code{font-size:14px}
+      .question{padding:18px 0}.answers{gap:6px}.exam .excerpt{font-size:14px;padding:14px}
+      .exam .tabs button{padding-inline:9px}.exam .chapter-title{gap:13px}.experiment-run{justify-content:flex-start}
+    }
+    @media(max-width:520px){
+      .chapters b{display:none}.chapters button{padding-inline:2px}.journey-top code{font-size:12px}
+      .journey-top strong{font-size:13px}.stations strong{font-size:13px}.caption p{min-height:84px}
+      .excerpt{font-size:14px;padding:12px}.walk-controls .flex{gap:4px}#listen{padding:0 3px}
+      .exam .tabs button{font-size:13px}.journey .readout{max-width:110px}
+    }
+    @media(max-width:360px){.stations strong{font-size:12px}.walk-controls button{padding-inline:6px;font-size:13px}}
+    header{border-top:0;background:#103f91;color:#fff}
+    .brand .mark{background:#ffffff20}.site,.tools{color:#e4efff}
+    .separator{background:#ffffff45}.nav{height:64px}
+    .nav button:hover:not(:disabled){background:#fff2;color:white}
+    .nav button:focus-visible{outline-color:#ffd363}
+    .chapters button{font-weight:600}
+    .journey-top{background:#1752b7}.journey-top code,.court{color:#e9f4ff}
+    .journey-top strong svg{color:#ffdb6b}.court b{border-color:#9dc2fc}
+    .caption .excerpt{border-left-color:#48caca;color:#a5f3e5}
+    .stations li.done .connector{border-color:#147370;color:#147370}
+    .stations .done .bubble{background:#def8f2;--line:#88d5c7;--color:#086456}
+    .chapter-title .readout,.insight{border-left-color:#23887d}
+    .exam article[data-tone=stop]{border:2px solid #b83e29}
+    .reference{margin:8px 0 26px;border-top:1px solid var(--rule);padding:16px 0;color:var(--sub)}
+    .reference summary{cursor:pointer;font-weight:650;color:var(--accent)}
+    .reference table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;margin:12px 0}
+    .reference :is(th,td){text-align:left;padding:11px 8px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+    .reference th{color:var(--text);background:#e8f1ff}
+    .reference p{line-height:1.8}.reference code{overflow-wrap:anywhere}
+    @media(max-width:600px){.reference :is(th,td){padding:8px 4px;font-size:13px}.reference th:first-child{width:22%}.reference th:last-child{width:36%}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="frame row nav">
+      <div class="flex">
+        <div class="brand"><span class="mark" data-icon="Layers"></span>Pipeline Lab</div>
+        <span class="separator"></span><span class="site">体育馆预约实验台</span>
+      </div>
+      <div class="flex tools">
+        <button id="guide" aria-label="实验原理" data-icon="BookOpen"><span>实验原理</span></button>
+        <button id="fullscreen" class="square" aria-label="全屏演示" data-tip="全屏演示" data-icon="Maximize"></button>
+      </div>
+    </div>
+  </header>
+  <main class="frame">
+    <nav class="chapters" aria-label="微课章节">
+      <button data-part="journey" aria-pressed="true"><b>01</b>请求之旅</button>
+      <button data-part="lab" aria-pressed="false"><b>02</b>顺序实验</button>
+      <button data-part="review" aria-pressed="false"><b>03</b>AI 对照</button>
+    </nav>
+    <section id="journey">
+      <div class="chapter-title">
+        <div>
+          <div class="title flex"><h1>已经登录，为什么还要再登录？</h1><span class="badge">B1</span></div>
+          <p>同一份 Cookie，访问同一个预约端点，为什么一次成功、一次被拦？<br>关键在于：<strong>授权检查的那一刻，服务器认出学生了吗？</strong></p>
+        </div>
+        <span class="readout">ASP.NET Core 8<strong>中间件管道顺序</strong></span>
+      </div>
+      <section class="journey" aria-label="已登录学生的示例">
+        <div class="row journey-top"><strong class="flex" data-icon="TicketCheck">羽毛球馆 · 学生已登录示例</strong><span class="court">03 号场地<b>18:00 – 19:00</b></span><code>GET /my-bookings</code></div>
+        <ol class="stations" id="stations"></ol>
+        <div class="caption" aria-live="polite">
+          <div><div id="position" class="kicker"></div><h2 id="storyTitle"></h2><p id="storyText"></p></div>
+          <pre class="excerpt"><small id="storyNote"></small><code id="storyCode"></code></pre>
+        </div>
+        <div class="row walk-controls">
+          <div class="readout"><button id="listen" data-icon="Volume2">听讲解</button><span id="voiceState" role="status"></span></div>
+          <div class="flex"><button id="previous" class="square secondary" aria-label="上一步" data-tip="上一步" data-icon="ArrowLeft"></button><button class="primary" id="nextStop"></button></div>
+        </div>
+      </section>
+      <section class="question">
+        <h3>先猜一下：已经登录，先查权限再验身份，会怎样？</h3>
+        <div class="flex answers"><button class="secondary" data-choice="pass">能看到预约</button><button class="secondary" data-choice="stop">会被要求登录</button></div>
+        <p id="feedback" aria-live="polite" hidden></p>
+      </section>
+    </section>
+    <section id="lab" hidden>
+    <div class="intro row">
+      <div>
+        <div class="title flex"><h1>中间件管道顺序</h1><span class="badge">B1</span></div>
+        <p>同一张学生证，先验身份还是先查权限，结果会一样吗？</p>
+      </div>
+      <div class="account flex">
+        <span id="who" class="flex" data-icon="CircleUserRound">读取身份中</span>
+        <button class="primary" id="auth" disabled data-icon="LogIn">模拟学生登录</button>
+      </div>
+    </div>
+    <div class="toolbar row">
+      <div class="endpoint flex">
+        <div class="tabs" role="group" aria-label="目标端点">
+          <button id="book" data-icon="CalendarDays" aria-pressed="true">我的预约</button>
+          <button id="admin" data-icon="Shield" aria-pressed="false">管理后台</button>
+          <button id="session" data-icon="CircleUserRound" aria-pressed="false">公开接口</button>
+        </div>
+        <div class="request flex">
+          <span class="method">GET</span><code id="path">/my-bookings</code>
+          <button id="refresh" class="square" data-tip="重新请求" aria-label="重新请求" data-icon="RefreshCw"></button>
+        </div>
+      </div>
+      <div role="group" aria-label="展示方式" class="tabs views">
+        <button id="flow" data-icon="Network" aria-label="流程图" aria-pressed="true" title="流程图"><span>流程图</span></button>
+        <button id="code" data-icon="CodeXml" aria-label="C# 代码" aria-pressed="false" title="C# 代码"><span>C# 代码</span></button>
+      </div>
+    </div>
+    <div id="notice" role="alert"></div>
+    <section class="compare" aria-label="两条管道的执行对比"></section>
+    <template id="panel">
+      <article data-tone="wait">
+        <div class="panel-head row"><h2><span class="letter"></span><span class="heading"></span></h2><span class="status"></span></div>
+        <ol class="pipeline"></ol>
+        <div class="report">
+          <dl>
+            <div><dt>授权前身份</dt><dd class="identity"></dd></div>
+            <div><dt class="destination">响应去向</dt><dd><code></code></dd></div>
+          </dl>
+          <output aria-live="off"></output>
+        </div>
+      </article>
+    </template>
+    <section class="insight row" aria-label="实验解读">
+      <div aria-live="polite"><h3 id="lesson">实验解读</h3><p id="explain">正在读取两条管道的响应。</p></div>
+      <div class="controls flex">
+        <button class="square secondary" id="back" data-icon="ArrowLeft" data-tip="上一步" aria-label="上一步" hidden></button>
+        <button class="secondary" id="step" data-icon="ListOrdered">逐步推演</button>
+        <button class="square" id="finish" data-icon="X" data-tip="结束推演" aria-label="结束推演" hidden></button>
+      </div>
+    </section>
+    <div class="row experiment-run">
+      <button class="secondary" id="series" data-icon="Activity">连续验证 A → B → A</button>
+      <span id="seriesResult" role="status"></span>
+      <button class="primary" id="toReview" data-icon="FileCode">看 AI 初版代码</button>
+    </div>
+    <footer>
+      <div class="row">
+        <button class="flex" id="detail" data-icon="Terminal" aria-expanded="false" aria-controls="trace">请求详情<span data-icon="ChevronDown"></span></button>
+        <div class="flex"><span>普通导航</span><a id="linkA" href="/my-bookings" target="_blank" rel="noopener">标准顺序<span data-icon="ArrowUpRight"></span></a><a id="linkB" href="/my-bookings?order=reversed" target="_blank" rel="noopener">反向顺序<span data-icon="ArrowUpRight"></span></a></div>
+      </div>
+      <div id="trace" hidden>
+        <pre class="trace"></pre>
+        <p>这里的 GET 请求都带有 <code>X-Requested-With: XMLHttpRequest</code>。检查未通过时，本实验的 Cookie 处理器会返回 401 或 403，Location 指明登录或拒绝访问的地址。普通导航则可能先返回 302，再由浏览器加载目标页。</p>
+      </div>
+    </footer>
+    <details class="reference" id="matrix">
+      <summary>实测速查 · 学生登录后的三组对照</summary>
+      <table>
+        <thead><tr><th>目标</th><th>A 先认证</th><th>B 先授权</th><th>判断依据</th></tr></thead>
+        <tbody>
+          <tr><td>我的预约</td><td>200</td><td>401</td><td>只有 A 命中预约端点</td></tr>
+          <tr><td>管理后台</td><td>403</td><td>401</td><td>A 缺角色，B 未识别身份</td></tr>
+          <tr><td>公开接口</td><td>200</td><td>200</td><td>B 在授权前为 Guest，端点读到 Student</td></tr>
+        </tbody>
+      </table>
+      <p>对照条件：ASP.NET Core 8，单一默认 Cookie 方案，策略未指定其他认证方案。上表来自带 <code>X-Requested-With: XMLHttpRequest</code> 的请求。普通导航被拦时先看 302 的去向：登录页表示需要认证，拒绝访问页表示权限不足。</p>
+    </details>
+    </section>
+    <section id="review" class="exam" hidden>
+      <div class="chapter-title">
+        <div><h1>登录成功，为什么还没回到球场？</h1><p>从未登录的浏览器直接打开“我的预约”，沿着登录流程找出两个断点。</p></div>
+        <div class="tabs" role="group" aria-label="AI 对照案例"><button id="caseOne" aria-pressed="true">① 登录入口</button><button id="caseTwo" aria-pressed="false">② 登录回跳</button></div>
+      </div>
+      <section class="compare" id="evidencePanels" aria-live="polite"></section>
+      <section class="insight"><h2 id="finding"></h2><p id="reason"></p></section>
+      <div class="row experiment-run"><button class="secondary" id="toLab" data-icon="ArrowLeft">回到实验</button><button class="primary" id="nextCase"></button></div>
+      <p class="source">证据：Program.cs 原版第 42、48 行，修复版第 45、55 至 56 行。两次请求均禁用自动跳转，记录首个响应。反向管道是教学对照。</p>
+      <details class="reference"><summary>迁移到小组项目：能看预约，能替队友取消吗？</summary>
+        <p>不能。登录只证明请求来自哪个账号。小组项目的 <code>ReservationsController</code> 要求登录，<code>ReservationService.CancelAsync</code> 还要核对当前账号是否为发起人。队友能看到名单，不代表有权取消整单。</p>
+      </details>
+    </section>
+  </main>
+  <dialog id="primer" aria-labelledby="guideTitle">
+    <div class="row"><h2 id="guideTitle">体育馆的三道关</h2><button id="close" class="square" aria-label="关闭" data-icon="X"></button></div>
+    <h3>01　路由：你要去哪？</h3>
+    <p><code>UseRouting()</code> 匹配请求要访问的端点。“我的预约”需要登录，“管理后台”还需要 Admin 角色。</p>
+    <h3>02　认证：你的学生证是谁的？</h3>
+    <p>这里的学生证就是登录 Cookie。<code>UseAuthentication()</code> 读到有效票据后，将身份写入本次请求的 <code>HttpContext.User</code>。没带证也可以完成检查，只是身份仍为访客。</p>
+    <h3>03　授权：你能进这扇门吗？</h3>
+    <p><code>UseAuthorization()</code> 对照端点要求检查当前身份。访客需要登录，学生能看自己的预约，但不能进入管理员后台。授权未通过，请求就到此为止，这叫“短路”。</p>
+    <h3>为什么两条管道会不同？</h3>
+    <p>本实验只用一个 Cookie 方案。先查权限时，受保护的预约会被拦下，公开接口却能继续认证。两种顺序都可能返回 200，关键要看每个位置读到了谁。</p>
+  </dialog>
+  <script>
+    // Lucide icons, bundled for offline use. See LICENSE-lucide.txt.
+    const shapes={
+      Volume2:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+      Square:'<rect width="18" height="18" x="3" y="3" rx="2"/>',
+      Monitor:'<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+      TicketCheck:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="m9 12 2 2 4-4"/>',
+      Send:'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+      Activity:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+      FileCode:'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/>',
+      Layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+      BookOpen:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+      Maximize:'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+      Minimize:'<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
+      CircleUserRound:'<path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>',
+      UserRoundCheck:'<path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/>',
+      LogIn:'<path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>',
+      LogOut:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+      CalendarDays:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+      Shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+      RefreshCw:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+      Network:'<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+      CodeXml:'<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
+      ArrowLeft:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+      ArrowRight:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+      ListOrdered:'<path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/><path d="M4 4h1v5"/><path d="M4 9h2"/><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"/>',
+      X:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      Terminal:'<path d="M12 19h8"/><path d="m4 17 6-6-6-6"/>',
+      ChevronDown:'<path d="m6 9 6 6 6-6"/>',
+      ArrowUpRight:'<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+      Route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+      Fingerprint:'<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>',
+      ShieldCheck:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+      CircleCheck:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      CircleX:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+      ShieldX:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m14.5 9.5-5 5"/><path d="m9.5 9.5 5 5"/>',
+      Clock3:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/>',
+      Minus:'<path d="M5 12h14"/>',
+      Check:'<path d="M20 6 9 17l-5-5"/>',
+      ChevronRight:'<path d="m9 18 6-6-6-6"/>',
+      LockKeyhole:'<circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>',
+      RotateCcw:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    };
+    const $ = id => document.getElementById(id);
+    const icon = name => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
+    document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+    function label(el,name,text='') {
+      el.innerHTML=icon(name);
+      el.append(text);
+    }
+    const stops=[
+      {name:'浏览器',verb:'发出请求',symbol:'Monitor',title:'点一下“我的预约”，谁去找记录？',
+       text:'你想确认今晚在哪块场地打球。浏览器向服务器发出一条请求，还带着登录时领到的电子学生证，也就是 Cookie。带了证，不等于有人看过证。',
+       note:'请求里有两样东西：目的地和登录凭证。',code:'GET /my-bookings\nCookie: B1.Demo=…',
+       speech:'你点了一下我的预约，想知道今晚在哪块场地打球。浏览器就发出一条请求。你可以把请求想成一封信，信封上写着目的地，信里还带着登录时领到的电子学生证。服务器接手处理这封信的几段程序，就叫中间件。'},
+      {name:'路由',verb:'找到门',symbol:'Route',title:'第一关：你要去哪儿？',
+       text:'路由读的是地址。它找到“我的预约”对应的处理程序，也就是端点。这个端点要求登录。到这里，服务器知道你要看什么，还不知道你是谁。',
+       note:'第一段中间件：匹配端点，继续向下传。',code:'app.UseRouting();',
+       speech:'第一关是路由。就像体育馆的引导员，看一眼信封，把你指向预约窗口。注意，找到窗口和拿到预约是两件事。窗口要求登录，服务器现在还不知道你是谁。'},
+      {name:'认证',verb:'验学生证',symbol:'Fingerprint',title:'第二关：这张学生证是谁的？',
+       text:'认证中间件读取并验证 Cookie。凭证有效，服务器就把学生身份记在这次请求的用户信息里。下次请求再来，还要重新读证。',
+       note:'认证负责认人，HttpContext.User 记录本次身份。',code:'app.UseAuthentication();\n// User.Identity.Name: Student',
+       speech:'第二关是认证。门卫终于看了你的学生证，把你的身份记在这次请求的登记表上。认证只回答你是谁。它不会因为你是学生，就允许你进入所有房间。'},
+      {name:'授权',verb:'查权限',symbol:'ShieldCheck',title:'第三关：你能进这扇门吗？',
+       text:'授权中间件拿当前身份和门上的要求作比较。看预约只要登录，学生能进。管理后台还要求管理员角色，学生就进不去。检查没通过，请求会在这里停下。',
+       note:'放行才会调用下一段。提前返回响应叫“短路”。',code:'app.UseAuthorization();',
+       speech:'第三关是授权。它问的是你能做什么。看自己的预约需要登录，学生能进。进管理后台需要管理员身份，学生不能进。如果这一关不放行，后面的程序就不会执行。这叫短路。'},
+      {name:'端点',verb:'返回预约',symbol:'CalendarDays',title:'检查通过，才轮到预约程序',
+       text:'端点返回 03 号场地。响应沿着已经经过的中间件向外返回，最后到浏览器。如果把授权搬到认证前面，门卫检查时还没读证，会发生什么？',
+       note:'成功路径示例。端点做业务，中间件负责前面的检查。',code:'HTTP 200 OK\n羽毛球馆 · 03 号场地\n18:00 至 19:00',
+       speech:'现在才轮到预约程序。它返回三号场地，浏览器显示你今晚六点的预约。这就是一条请求走完管道的过程。猜猜看，如果把查权限放到验学生证之前，你带了证，还能拿到预约吗？'}
+    ];
+    let stopIndex=0,utterance=null;
+    const synth=window.speechSynthesis;
+    function stopVoice(){
+      if(utterance){utterance=null;synth.cancel()}
+      label($('listen'),'Volume2','听讲解');$('voiceState').textContent='';
+    }
+    $('listen').hidden=!synth;
+    synth?.getVoices();
+    $('listen').onclick=()=>{
+      if(utterance){stopVoice();return}
+      const local=synth.getVoices().find(v=>v.localService && /^zh[-_]CN/i.test(v.lang));
+      if(!local){$('voiceState').textContent='没有本地中文语音';return}
+      const line=new SpeechSynthesisUtterance(stops[stopIndex].speech);
+      line.lang='zh-CN';line.voice=local;line.rate=0.98;
+      line.onend=()=>{if(utterance===line)stopVoice()};
+      line.onerror=()=>{if(utterance===line){stopVoice();$('voiceState').textContent='朗读不可用'}};
+      utterance=line;label($('listen'),'Square','停止朗读');synth.speak(line);
+    };
+    window.addEventListener('pagehide',stopVoice);
+    function goToStop(index){
+      stopVoice();stopIndex=index;
+      const stop=stops[index];
+      $('position').textContent=`0${index+1} / 05`;
+      $('storyTitle').textContent=stop.title;$('storyText').textContent=stop.text;
+      $('storyCode').textContent=stop.code;$('storyNote').textContent=stop.note;
+      $('previous').disabled=index===0;
+      label($('nextStop'),'ArrowRight',index===4?'进入顺序实验':'下一站：'+stops[index+1].name);
+      Array.from($('stations').children).forEach((li,n)=>{
+        li.classList.toggle('done',n<index);
+        li.firstElementChild.setAttribute('aria-current',n===index?'step':'false');
+      });
+    }
+    stops.forEach(({name,verb,symbol},i)=>{
+      const li=document.createElement('li');
+      li.innerHTML=`<button><span class="bubble">${icon(symbol)}</span><strong>${name}</strong><small>${verb}</small></button>`+
+        (i===4?'':`<span class="connector">${icon('ChevronRight')}</span>`);
+      li.firstElementChild.onclick=()=>goToStop(i);$('stations').append(li);
+    });
+    $('previous').onclick=()=>goToStop(stopIndex-1);
+    $('nextStop').onclick=()=>stopIndex===4?openPart('lab'):goToStop(stopIndex+1);
+    const choices=document.querySelectorAll('[data-choice]');
+    choices.forEach(btn=>btn.onclick=()=>{
+      choices.forEach(choice=>choice.setAttribute('aria-pressed',choice===btn));
+      stopVoice();$('feedback').hidden=false;
+      $('feedback').textContent=(btn.dataset.choice==='stop'?'猜对了。':'有证确实很容易让人以为能进。')+
+        '在这个实验中，查权限时系统还把你当成访客，请求已经结束，后面的验身份不会发生。';
+    });
+    goToStop(0);
+    const stages={
+      route:['路由匹配','Route','UseRouting'],
+      identify:['身份认证','Fingerprint','UseAuthentication'],
+      authorize:['权限检查','ShieldCheck','UseAuthorization']
+    };
+    const statuses={200:['ok','CircleCheck','200 OK'],401:['stop','CircleX','401 Unauthorized'],403:['deny','ShieldX','403 Forbidden']};
+    const panels=['standard','reverse'].map((id,i)=>{
+      const el=$('panel').content.firstElementChild.cloneNode(true);
+      el.id=id;
+      el.querySelector('.letter').textContent=i?'B':'A';
+      el.querySelector('.heading').textContent=i?'反向顺序':'标准顺序';
+      document.querySelector('.compare').append(el);
+      return el;
+    });
+    let path='/my-bookings', logged=false, busy=false, codeMode=false, round=0, results=[];
+    function openPart(part){
+      stopVoice();
+      for(const button of document.querySelectorAll('[data-part]')){
+        const active=button.dataset.part===part;
+        button.setAttribute('aria-pressed',active);
+        $(button.dataset.part).hidden=!active;
+      }
+      if(part==='lab')run(null,true);
+      scrollTo(0,0);
+    }
+    document.querySelectorAll('[data-part]').forEach(button=>button.onclick=()=>openPart(button.dataset.part));
+    $('toLab').onclick=()=>openPart('lab');
+    $('toReview').onclick=()=>openPart('review');
+
+    // Literal excerpts from original/Program.cs.txt, demo/Program.cs and the no-redirect HTTP logs.
+    const examples=[
+      {
+        title:'到了登录地址，为什么还是登录不了？',
+        reason:'浏览器跳到了正确的地址，但 GET 只显示一句话。真正签发登录凭证的是 POST。补上表单，学生才有入口把请求交给它。',
+        versions:[
+          ['第 42 行','routes.MapGet("/login", () => Results.Text("请先登录"));','Login form present: False','地址对了，却只有“请先登录”四个字，没有可以提交的表单。'],
+          ['第 45 行','<form method="post"><strong>体育馆预约 · 请先登录</strong>','Login form present: True','点击表单里的登录按钮，浏览器向当前地址提交，还保留了原来要去的地方。']
+        ]
+      },
+      {
+        title:'写了地址，不等于发出了跳转指令',
+        reason:'登录处理器已经写入了回跳响应，初版随后又把状态改成 204。改为保留已有的 302，浏览器才能回到“我的预约”。如果从首页按钮登录，不需要跳转，204 就是合理的。',
+        versions:[
+          ['第 48 行','return Results.NoContent();','204 | Location=/my-bookings','凭证已签发，但 204 不会触发浏览器自动回跳。'],
+          ['第 55 至 56 行','if (c.Response.StatusCode == 200) c.Response.StatusCode = 204;\nreturn Results.Empty;','302 | Location=/my-bookings','同样的登录请求携带本地 ReturnUrl，这次浏览器跟随 302 回到预约页面。']
+        ]
+      }
+    ];
+    function showCase(index){
+      const item=examples[index];
+      $('caseOne').setAttribute('aria-pressed',index===0);
+      $('caseTwo').setAttribute('aria-pressed',index===1);
+      $('finding').textContent=item.title;$('reason').textContent=item.reason;
+      $('evidencePanels').replaceChildren();
+      item.versions.forEach(([lines,code,trace,summary],i)=>{
+        const card=document.createElement('article');
+        card.dataset.tone=i?'ok':'stop';
+        card.innerHTML=`<div class="row panel-head"><span class="bar-text">${i?'修复版':'AI 初版'}</span><span class="status">${lines}</span></div><pre class="excerpt"></pre><pre class="trace"></pre><p></p>`;
+        card.querySelector('.excerpt').textContent=code;
+        card.querySelector('.trace').textContent=(index?'POST /login?ReturnUrl=%2Fmy-bookings':'GET /login?ReturnUrl=%2Fmy-bookings')+'\n'+trace;
+        card.querySelector('p').textContent=summary;
+        $('evidencePanels').append(card);
+      });
+      label($('nextCase'),index?'RotateCcw':'ArrowRight',index?'重走请求之旅':'查看登录回跳');
+      $('nextCase').onclick=()=>{
+        if(!index){showCase(1);return}
+        choices.forEach(choice=>choice.removeAttribute('aria-pressed'));
+        goToStop(0);$('feedback').hidden=true;openPart('journey');showCase(0);
+      };
+    }
+    $('caseOne').onclick=()=>showCase(0);
+    $('caseTwo').onclick=()=>showCase(1);
+    showCase(0);
+
+    // The order comes from Program.cs. The response, not the selected tab, determines whether execution stopped.
+    function renderPanel(panel,i) {
+      const data=results[i];
+      const order=i?['route','authorize','identify']:['route','identify','authorize'];
+      const gate=order.indexOf('authorize');
+      const seen=round||3;
+      const observed=data && seen>gate;
+      const stopped=data && data.status!==200;
+      const reveal=observed && (stopped || seen===3);
+      const isPublic=path==='/session';
+      const identified=isPublic?data?.body:data?.user;
+      const [tone,sign,status]=reveal?statuses[data.status]:['wait','Clock3',data?'待揭晓':'暂无响应'];
+      panel.dataset.tone=tone;
+      label(panel.querySelector('.status'),sign,status);
+      const pipe=panel.querySelector('ol');
+      pipe.classList.toggle('code-view',codeMode);
+      pipe.innerHTML=order.map((key,index)=>{
+        const [name,symbol,method]=stages[key];
+        const skipped=stopped && index>gate && reveal;
+        const pending=!data || index>=seen;
+        const blocked=index===gate && stopped && reveal;
+        const anonymous=key==='identify' && !skipped && !pending && identified==='Guest';
+        const state=skipped||pending?'inactive':blocked?'stopped':anonymous?'anonymous':'';
+        const text=skipped?'未执行':pending?'待揭晓':key==='route'?'找到目标':key==='identify'?
+          (identified==='Student'?'识别为学生':'未找到凭证'):blocked?(data.status===401?'需要登录':'角色不符'):isPublic?'不要求登录':'允许访问';
+        const signal=skipped?'Minus':pending?'Clock3':blocked?'X':anonymous?'CircleUserRound':'Check';
+        const node=codeMode?`<i>0${index+1}</i><code>app.${method}();</code><em>${text}</em>`:
+          `<span class="bubble">${icon(symbol)}<span class="signal">${icon(signal)}</span></span>
+           <strong>${name}</strong><small>${text}</small>${index===2?'':`<span class="connector">${icon('ChevronRight')}</span>`}`;
+        return `<li class="node ${key} ${state}">${node}</li>`;
+      }).join('');
+      panel.querySelector('.identity').innerHTML=!observed?'…':data.user==='Student'?'学生<span>Student</span>':'访客<span>Guest</span>';
+      panel.querySelector('.destination').textContent=isPublic?'端点读取的身份':reveal && !stopped?'命中端点':'响应去向';
+      panel.querySelector('dd code').textContent=reveal?(isPublic?data.body:data.destination):'…';
+      const message=!data?'等待服务响应':!reveal?(observed?'无需登录，继续执行认证。':'还没执行到授权检查'):
+        isPublic?(data.user!==data.body?'先放行，再认证。端点最终认出了学生。':data.body==='Student'?'先认证，两个位置都认出了学生。':'没有登录，公开接口仍允许访客访问。'):
+        data.status===200?data.body:data.status===403?'已认出学生，但后台只允许管理员进入。':
+        i?'授权提前拒绝，认证未执行。':'没有登录凭证，身份仍是访客。';
+      label(panel.querySelector('output'),!reveal?'Clock3':isPublic?'CircleUserRound':!stopped?'CalendarDays':data.status===403?'ShieldX':'LockKeyhole',message);
+    }
+    function explain() {
+      if(!results.length)return ['实验解读','尚未取得完整的对照结果。'];
+      if(path==='/session'){
+        if(round===1)return ['第 1 步 · 换成公开接口','这里没有“必须登录”的要求。把认证放到授权后面，认证还有机会执行吗？'];
+        if(round===2)return ['第 2 步 · 这次没有短路','B 在授权前看到的是访客。但这扇门对所有人开放，后面的认证仍有机会执行。'];
+        return logged?['都是 200，为什么 B 的身份变了？','B 查权限时还是访客。公开接口不要求登录，请求继续，认证读到有效凭证，端点才看到学生。只测公开接口会漏掉顺序问题。']:['访客也能访问','这里不要求登录，两边都返回 200。登录后再看 B：授权前和端点读到的身份会一样吗？'];
+      }
+      if(round===1)return ['第 1 步 · 走到同一扇门前',`两条管道都找到了“${path==='/admin'?'管理后台':'我的预约'}”。下一步，A 先验学生证，B 先查通行权限。哪边会先停下来？`];
+      if(round===2)return ['第 2 步 · 顺序在这里分岔',logged?
+        'A 已经认出你是学生。B 还没验学生证就查权限，只看到访客，于是返回 401。后面的认证还有机会执行吗？':
+        '没有登录凭证，A 查验后仍是访客。B 在验证身份前就要求登录，直接返回 401。'];
+      const title=round===3?'第 3 步 · 看清谁被拦下':'实验解读';
+      if(!logged)return [title,'同样是 401，A 验过身份但没找到凭证，B 连认证都没执行。带上学生证，结果还会一样吗？'];
+      if(results[0].status===403)return [title,'学生证不是管理员证。A 认出了你，但权限不足（403）；B 还没认出你，就要求登录（401）。'];
+      return [title,'A 读到登录 Cookie，确认身份后放行。B 先查权限，把你当成访客，请求就此结束。这叫“短路”。'];
+    }
+    function render(){
+      panels.forEach(renderPanel);
+      const [title,text]=explain();
+      $('lesson').textContent=title;
+      $('explain').textContent=text;
+      $('flow').setAttribute('aria-pressed',!codeMode);
+      $('code').setAttribute('aria-pressed',codeMode);
+      $('back').hidden=$('finish').hidden=!round;
+      $('back').disabled=round===1;
+      $('step').disabled=!results.length;
+      label($('step'),!round?'ListOrdered':round<3?'ArrowRight':'RotateCcw',!round?'逐步推演':round<3?'下一步':'再推演一次');
+      $('detail').disabled=!results.length || (round>0 && round<3);
+      if($('detail').disabled)showTrace(false);
+    }
+    async function inspect(url){
+      const r=await fetch(url,{headers:{'X-Requested-With':'XMLHttpRequest'},redirect:'error',cache:'no-store'});
+      const user=r.headers.get('X-B1-Before-Authorization');
+      const locationHeader=r.headers.get('Location');
+      if(!statuses[r.status] || !['Guest','Student'].includes(user))throw Error('服务返回了非预期结果');
+      const target=locationHeader?new URL(locationHeader,location.href):null;
+      const endpoint=r.headers.get('X-B1-Endpoint');
+      const trace=[`GET ${url}`,`HTTP ${statuses[r.status][2]}`,`X-B1-Before-Authorization: ${user}`];
+      if(target)trace.push(`Location: ${target.pathname}${target.search}`);
+      if(endpoint)trace.push(`X-B1-Endpoint: ${endpoint}`);
+      const body=await r.text();
+      if(path==='/session'){
+        if(r.status!==200||!['Guest','Student'].includes(body))throw Error('公开接口返回异常');
+        trace.push('Response body: '+body);
+      }
+      return {status:r.status,user,endpoint,destination:target?.pathname||path,body,trace:trace.join('\n')};
+    }
+    function showTrace(open){
+      $('trace').hidden=!open;
+      $('detail').setAttribute('aria-expanded',open);
+      $('detail').lastElementChild.style.transform=open?'rotate(180deg)':'';
+    }
+    async function run(action,keepRound=false,series=false){
+      if(busy)return;
+      busy=true;
+      if(!keepRound)round=0;
+      const buttons=['auth','book','admin','session','refresh','series'];
+      buttons.forEach(id=>$(id).disabled=true);
+      $('notice').textContent='';
+      $('seriesResult').textContent=series?'正在依次请求…':'';
+      $('book').setAttribute('aria-pressed',path==='/my-bookings');
+      $('admin').setAttribute('aria-pressed',path==='/admin');
+      $('session').setAttribute('aria-pressed',path==='/session');
+      $('path').textContent=path;
+      const urls=[path,path+'?order=reversed'];
+      $('linkA').href=urls[0];$('linkB').href=urls[1];
+      try{
+        if(action && !(await fetch(action,{method:'POST'})).ok)throw Error('登录状态未更新');
+        const session=await fetch('/session',{cache:'no-store'});
+        if(!session.ok)throw Error('未获取登录身份');
+        logged=(await session.text())==='Student';
+        if(series){
+          const samples=[];
+          for(const n of [0,1,0])samples.push(await inspect(urls[n]));
+          results=samples.slice(0,2);
+          const proof=samples.map((s,i)=>`${i===1?'B':'A'} ${s.status}`).join(' → ');
+          const recovered=samples[0].endpoint==='bookings' && samples[1].status===401 && samples[2].endpoint==='bookings';
+          const insight=path==='/session'?'公开接口不要求登录。':recovered?'没有重新登录，A 又读到了预约。':!logged?'还没有登录，试试带上学生证。':path==='/admin'?'学生身份有效，但没有管理员权限。':'';
+          $('seriesResult').textContent=proof+'　'+insight;
+          $('trace').querySelector('pre').textContent=samples.map((r,i)=>`${i===1?'B':'A'}  ${r.trace}`).join('\n\n');
+        }else{
+          results=await Promise.all(urls.map(inspect));
+          $('trace').querySelector('pre').textContent=results.map((r,i)=>`${i?'B':'A'}  ${r.trace}`).join('\n\n');
+        }
+        label($('who'),logged?'UserRoundCheck':'CircleUserRound',logged?'学生已登录':'当前为访客');
+        label($('auth'),logged?'LogOut':'LogIn',logged?'退出登录':'模拟学生登录');
+        $('auth').className=logged?'secondary':'primary';
+      }catch(e){
+        $('seriesResult').textContent='';
+        results=[];round=0;
+        label($('who'),'CircleUserRound','身份未知');
+        $('notice').textContent='无法完成对照。请确认实验服务正在运行，再重新请求。';
+      }finally{
+        busy=false;buttons.forEach(id=>$(id).disabled=false);$('auth').disabled=!results.length;
+        render();
+      }
+    }
+    function startScenario(action){
+      if(round)round=1;
+      run(action,true);
+    }
+    $('auth').onclick=()=>startScenario(logged?'/logout':'/login');
+    $('book').onclick=()=>{path='/my-bookings';startScenario()};
+    $('admin').onclick=()=>{path='/admin';startScenario()};
+    $('session').onclick=()=>{path='/session';startScenario()};
+    $('refresh').onclick=()=>run();
+    $('flow').onclick=()=>{codeMode=false;render()};
+    $('code').onclick=()=>{codeMode=true;render()};
+    $('step').onclick=()=>{round=round%3+1;render()};
+    $('back').onclick=()=>{round--;render()};
+    $('finish').onclick=()=>{round=0;render()};
+    $('guide').onclick=()=>$('primer').showModal();
+    $('close').onclick=()=>$('primer').close();
+    $('detail').onclick=()=>showTrace($('trace').hidden);
+    $('fullscreen').hidden=!document.fullscreenEnabled;
+    $('fullscreen').onclick=async()=>{
+      try{await (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())}
+      catch{$('notice').textContent='当前窗口不支持全屏。'}
+    };
+    document.onfullscreenchange=()=>{
+      const on=Boolean(document.fullscreenElement);
+      const text=on?'退出全屏':'全屏演示';
+      label($('fullscreen'),on?'Minimize':'Maximize');
+      $('fullscreen').setAttribute('aria-label',text);$('fullscreen').dataset.tip=text;
+    };
+    $('series').onclick=()=>run(null,false,true);
+    window.addEventListener('focus',async()=>{
+      if($('lab').hidden || busy)return;
+      if($('seriesResult').textContent){
+        try{
+          const r=await fetch('/session',{cache:'no-store'});
+          if(r.ok && ((await r.text())==='Student')===logged)return;
+        }catch{ /* Refresh both panels to show the connection error. */ }
+      }
+      if(!$('lab').hidden)run(null,true);
+    });
+    openPart('journey');
+  </script>
+</body>
+</html>

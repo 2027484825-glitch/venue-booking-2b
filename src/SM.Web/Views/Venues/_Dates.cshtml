@@ -1,0 +1,29 @@
+@model DateStrip
+@{
+    var action = Model.CourtId.HasValue ? "Details" : "Index";
+}
+<div class="date-picker-row">
+    <span class="date-picker-note">快捷日期</span>
+    <nav class="dates" aria-label="快速选择预约日期">
+        @for (var i = 0; i < 7; i++)
+        {
+            var day = Model.Today.AddDays(i);
+            var weekday = "周" + "日一二三四五六"[(int)day.DayOfWeek];
+            <a asp-action="@action" asp-route-id="@Model.CourtId" asp-route-date="@day.ToString("yyyy-MM-dd")" asp-route-size="@(Context.Request.Query["size"].FirstOrDefault())"
+               aria-label="@day.ToString("yyyy年M月d日") @weekday" aria-current="@(day == Model.Selected ? "date" : null)">
+                <small>@(i == 0 ? "今天" : i == 1 ? "明天" : weekday)</small>
+                <strong>@day.ToString("MM.dd")</strong>
+            </a>
+        }
+    </nav>
+    <form class="date-picker" asp-action="@action" method="get" data-date-picker>
+        @if (Model.CourtId.HasValue)
+        {
+            <input type="hidden" name="id" value="@Model.CourtId.Value" />
+            <input type="hidden" name="size" value="@(Context.Request.Query["size"].FirstOrDefault())" />
+        }
+        <label for="date-picker-input">选择其他日期</label>
+        <input id="date-picker-input" type="date" name="date" value="@Model.Selected.ToString("yyyy-MM-dd")" min="@Model.Today.ToString("yyyy-MM-dd")" />
+        <button type="submit" class="btn outline">查看</button>
+    </form>
+</div>

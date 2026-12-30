@@ -20,7 +20,7 @@ public sealed class ReservationsController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Create(int slotId)
+    public async Task<IActionResult> Create(int slotId, int size = 1)
     {
         var slotResult = await _reservations.GetSlotAsync(slotId);
         if (!slotResult.IsSuccess || slotResult.Data is null)
@@ -29,16 +29,26 @@ public sealed class ReservationsController : Controller
             return RedirectToAction("Index", "Venues");
         }
 
+        var slot = slotResult.Data;
+        if (!ModelState.IsValid || size < 1 || slot.IsStarted || slot.Remaining < size)
+        {
+            var validSize = ModelState.IsValid && size > 0;
+            TempData["Error"] = !validSize ? "同行人数无效，请重选。" : slot.IsStarted ? "已开场，请重新选时。"
+                : $"本次需要 {size} 人，当前仅余 {slot.Remaining} 人，请重新选时。";
+            return RedirectToAction("Details", "Venues", new { id = slot.VenueId,
+                date = slot.StartTime.ToString("yyyy-MM-dd"), size = validSize ? size : 1 });
+        }
         return View(new ReservationCreateViewModel
         {
             VenueSlotId = slotId,
-            Slot = slotResult.Data
+            People = Enumerable.Repeat<string?>("", size - 1).ToList(),
+            Slot = slot
         });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(ReservationCreateViewModel model)
+    public async Task<IActionResult> Create([Bind("VenueSlotId,People,ParticipantsInput")] ReservationCreateViewModel model)
     {
         var slotResult = await _reservations.GetSlotAsync(model.VenueSlotId);
         if (!slotResult.IsSuccess || slotResult.Data is null)
@@ -53,19 +63,27 @@ public sealed class ReservationsController : Controller
             return Challenge();
         }
 
+        var slot = slotResult.Data;
+        model.Slot = slot;
+        if (model.ParticipantsInput is not null)
+        {
+            model.People.AddRange(model.ParticipantsInput.Split(new char[] {',', ';', '\n', '\r', '，', '；'},
+                StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+        }
+        var inputs = model.People.Select(p => p?.Trim() ?? "").ToArray();
+        if (slot.IsStarted || inputs.Length + 1 > slot.Remaining)
+            ModelState.AddModelError("", slot.IsStarted ? "时段已开场，请重新选时。" : $"需要 {inputs.Length + 1} 人，当前仅余 {slot.Remaining} 人，请调整名单或重新选时。");
+        if (inputs.Any(p => p.Length is 0 or > 256))
+            ModelState.AddModelError("", "每行需填写一名参与成员的用户名或邮箱，最多 256 个字符。");
+        if (inputs.Distinct(StringComparer.OrdinalIgnoreCase).Count() != inputs.Length)
+            ModelState.AddModelError("", "同一位参与成员不能重复添加。");
         if (!ModelState.IsValid)
         {
-            model.Slot = slotResult.Data;
             return View(model);
         }
 
         var userInfo = await _users.FindByIdAsync(userId);
         var displayName = userInfo?.DisplayName ?? User.Identity?.Name ?? "用户";
-        var inputs = (model.ParticipantsInput ?? string.Empty)
-            .Split(new[] { ',', ';', '\n', '\r', '，' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(x => x.Trim())
-            .Where(x => x.Length > 0)
-            .ToList();
 
         var result = await _reservations.CreateAsync(
             model.VenueSlotId,
@@ -80,8 +98,30 @@ public sealed class ReservationsController : Controller
         }
 
         ModelState.AddModelError(string.Empty, result.Error ?? "预约提交失败。");
-        model.Slot = slotResult.Data;
         return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ParticipantInfo(string? input, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return BadRequest(new { message = "请输入用户名或邮箱。" });
+        }
+
+        var user = await _users.FindByUserNameOrEmailAsync(input.Trim(), token);
+        if (user is null)
+        {
+            return NotFound(new { message = "未找到已注册成员，请检查用户名或邮箱。" });
+        }
+
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.Equals(user.Id, currentUserId, StringComparison.Ordinal))
+        {
+            return Conflict(new { message = "发起人已自动计入名单，无需再次添加。" });
+        }
+
+        return Json(new { displayName = user.DisplayName, userName = user.UserName });
     }
 
     [HttpGet]

@@ -1,0 +1,221 @@
+.court-header,.court-app{
+  --blue:#135ce6;--link:#104fc6;--ice:#eaf2ff;--ink:#14243b;--grey:#586a80;--line:#dce4ef;
+  color:var(--ink);font:15px/1.55 'Segoe UI','Microsoft YaHei UI','PingFang SC',sans-serif;letter-spacing:0;
+}
+body:has(.court-app){background:#f6f8fc}
+.court-bar.container,.court-app.container{max-width:1176px;width:94%;margin-inline:auto}
+:is(.court-header,.court-app) a{color:inherit;text-decoration:none}
+:is(.court-header,.court-app) :is(a,button,input,select):focus-visible{outline:3px solid #4177d9;outline-offset:3px}
+.court-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.court-header{background:#0e49be;color:white;box-shadow:0 2px 8px #11316b15}
+.court-header :is(a,button):focus-visible{outline-color:#ffdb56;outline-offset:-3px}
+.court-bar,.court-logo,.court-user,.court-bar nav,.court-bar nav a{display:flex;align-items:center}
+.court-bar{min-height:74px;gap:62px}
+.court-logo{font-weight:800;font-size:24px;gap:10px;white-space:nowrap}
+.court-logo small{font-size:14px;color:#e0edff;border-left:1px solid #ffffff55;padding-left:12px;margin-left:2px;font-weight:500}
+.court-mark{width:36px;height:36px;position:relative;transform:skewX(-12deg)}
+.court-mark:before,.court-mark:after{position:absolute;content:'';width:34px;height:20px;border:4px solid white;border-radius:18px;transform:rotate(-46deg);top:8px;left:0}
+.court-mark:after{width:13px;height:13px;border:2px solid #0e49be;background:#ffd347;left:21px;top:0}
+.court-bar nav{align-self:stretch;gap:36px}
+.court-bar nav a{position:relative;height:100%;font-size:16px;font-weight:500;color:#deebff;white-space:nowrap}
+.court-bar nav a:is([aria-current],:hover){color:white}
+.court-bar nav a[aria-current]{font-weight:700}
+.court-bar nav a[aria-current]:after{content:'';position:absolute;bottom:0;width:100%;height:4px;background:#ffda57}
+.court-user{gap:8px;margin-left:auto;white-space:nowrap;font-size:14px}
+.court-user b{font-weight:600}.court-user span{font-size:13px;color:#dfebff;margin-right:12px}
+.court-user svg{width:34px;height:34px;padding:7px;color:white;background:#ffffff20;border:1px solid #ffffff60;border-radius:50%}
+.court-app{padding-top:32px;padding-bottom:50px}
+.court-app :is(h1,h2,p){margin:0}.court-app h1{font-size:30px;line-height:1.35;font-weight:750}
+.court-app h2{font-size:19px;line-height:1.45;font-weight:700}
+.court-app :is(.court-heading,.between,.filters,.sports,.options,.actions,.lookup,.btn,.capacity,.location,.availability span,.availability a,.link,.back,.person button){display:flex;align-items:center;gap:8px}
+.court-app :is(.court-heading,.between,.filters){justify-content:space-between}
+.court-app button{border:none;background:transparent;color:inherit}
+.court-app .actions{gap:12px}.court-app .lookup,.court-app .btn{background:white;border:1px solid #cfd9e6;border-radius:6px;font-size:15px;min-height:42px;padding:8px 15px;justify-content:center}
+.court-app .lookup{width:267px;color:var(--grey);gap:10px}.court-app .lookup:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #0f62fe17}
+.court-app .lookup input{background:none;outline:none;border:0;min-width:0;width:100%;color:var(--ink);padding:0}
+.court-app .lookup input::placeholder{color:#65768c}
+.court-app .title-line{display:flex;align-items:baseline;gap:15px;white-space:nowrap}
+.court-app .day-totals{display:flex;gap:22px;align-items:center;flex-wrap:wrap;color:var(--grey);font-size:14px;margin:0 0 14px}
+.court-app .day-totals b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.court-app .day-totals :is(svg,#daily-left){color:var(--link)}
+.court-app #total{font-size:14px;color:var(--grey)}
+.court-app .dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:23px 0 18px;background:white;padding:5px;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 4px #1d305405}
+.court-app .dates a{text-align:center;padding:9px 0;border:1px solid transparent;border-radius:5px;display:grid;gap:3px}
+@media(min-width:821px){
+  #court-list .dates a{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 0}
+}
+.court-app .dates small{font-size:14px;color:var(--grey)}
+.court-app .dates strong{font:650 19px/1.3 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.court-app .date-picker-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 14px;margin:23px 0 18px}
+.court-app .date-picker-row .dates{margin:0}
+.court-app .date-picker-note{color:var(--grey);font-size:13px;white-space:nowrap}
+.court-app .date-picker{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--grey);font-size:14px}
+.court-app .date-picker input{min-height:42px;border:1px solid #cfd9e6;border-radius:6px;padding:8px 10px;background:white;color:var(--ink);font:inherit}
+.court-app .date-picker .btn{min-height:42px}
+.court-app :is(.outline:not(:disabled):hover,.dates a:hover,.outline[aria-pressed=true],a.slot:hover){color:var(--link);border-color:#8eb6ff;background:#eff5ff}
+.court-app .dates a[aria-current],.court-app .btn.primary{background:var(--blue);border-color:var(--blue);color:white}
+.court-app .dates [aria-current] small{color:white}.court-app .dates [aria-current]{box-shadow:0 3px 8px #0f62fe25}
+.court-app .filters{margin:0 0 18px;flex-wrap:wrap;gap:14px}
+.court-app .sports button{color:#42536d;padding:8px 17px;font-size:15px;border-radius:6px;font-weight:500}
+.court-app .sports button:hover{color:var(--link)}
+.court-app .sports [aria-pressed=true]{font-weight:700;color:#064ab9;background:#dfebff}
+.court-app .options .party{color:var(--ink);border-right:1px solid #d1daea;padding-right:18px;gap:6px}
+.court-app .party select{background:transparent;border:none;padding:5px 0;color:inherit;cursor:pointer}
+.court-app .filters .options{gap:18px;font-size:14px;color:var(--grey)}
+.court-app .options label{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink)}
+.court-app .options input{accent-color:var(--blue);width:16px;height:16px}
+.court-app .venues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.court-app .venue{background:white;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:8px;box-shadow:0 3px 9px #0d367309}
+.court-app .venue:is(:hover,:focus-within){border-color:#b6cced;box-shadow:0 6px 16px #0d367315}
+.court-app .art{display:block;overflow:hidden;background:#e4ebf5}
+.court-app .art img,.court-app .cover{display:block;aspect-ratio:1440/570;object-fit:cover;width:100%}
+.court-app .save{position:absolute;top:13px;right:13px;border-radius:50%;display:grid;place-items:center;width:34px;height:34px;background:#fffffff5;color:#273d60;box-shadow:0 1px 6px #0002}
+.court-app .save:hover{color:var(--blue)}.court-app .save[aria-pressed=true] svg,.court-app #favorites[aria-pressed=true] svg{color:var(--blue);fill:currentColor}
+.court-app .summary{padding:17px 19px 14px}
+.court-app :is(.location,.muted,.capacity){color:var(--grey);font-size:14px}
+.court-app .location{margin-top:8px;gap:6px}.court-app :is(.location,.capacity) svg{width:16px;height:16px}
+.court-app .capacity{white-space:nowrap;gap:6px}
+.court-app .availability{margin-top:15px;padding-top:13px;border-top:1px solid #e8eef5;font-size:14px;font-variant-numeric:tabular-nums}
+.court-app .availability span{gap:6px;color:var(--link)}
+.court-app .availability small{display:block;margin:2px 0 0 22px;font-size:13px;color:var(--grey)}
+.court-app .availability a,.court-app .back{color:var(--link);font-weight:600}
+.court-app .availability a{padding:10px 13px;gap:7px;border-radius:6px;background:var(--ice);white-space:nowrap}
+.court-app .availability a span{color:inherit}
+.court-app .availability svg{width:16px;height:16px}
+.court-app .unavailable .availability span{color:var(--grey)}
+.court-app .unavailable .availability a{background:#f1f4f8;color:var(--grey)}
+.court-app .availability a:is(:hover,:focus-visible){color:white;background:var(--blue)}
+.court-app .availability a:hover span{color:inherit}
+.court-app :is(.back,h2 a):hover{text-decoration:underline;text-underline-offset:4px;color:#003d9f}
+.court-app .empty{text-align:center;padding:82px 8px}.court-app .empty>svg{height:46px;width:46px;color:var(--blue);margin-bottom:18px}
+.court-app .empty .btn{width:fit-content;margin:24px auto}.court-app .empty p{margin:10px auto}
+.court-app .back{width:fit-content;margin-bottom:24px}
+.court-app .detail{display:grid;grid-template-columns:minmax(0,36fr) minmax(0,59fr);gap:5%;align-items:start}
+.court-app .detail h1{font-size:25px}.court-app .detail h2{font-size:20px}
+.court-app .cover{border-radius:8px;margin-bottom:22px}
+.court-app .detail .location{margin-top:14px;font-size:15px}
+.court-app .policy,.court-app .ticket{margin:24px 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--grey)}
+.court-app .policy h2{font-size:16px;color:var(--ink)}
+.court-app .policy h2 svg,.court-app .ticket dt svg,.court-app .policy-line svg{color:var(--link);margin-right:4px}
+.court-app .policy p{line-height:1.8;margin-top:9px}
+.court-app .ticket div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-bottom:16px}
+.court-app .ticket dt{white-space:nowrap;font-weight:500}
+.court-app .ticket dd{font-size:16px;margin:0;color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.court-app .ticket strong{color:var(--link)}
+.court-app .detail .between .location{margin:0}
+.court-app .detail .dates{margin:18px 0}
+.court-app .detail .dates strong{font-size:16px}
+.court-app .slot-info{font-size:14px;color:var(--grey)}
+.court-app #reset-party{color:var(--link);white-space:nowrap}
+.court-app .slot-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.court-app .slot{background:white;padding:13px 0;border:1px solid #cfdaed;border-radius:6px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.court-app .slot span{display:block;font-size:14px;color:var(--link);margin-top:2px}
+.court-app .slot[aria-disabled]{background:#e9eef5;border-color:#e9eef5;color:#576780;pointer-events:none}.court-app .slot[aria-disabled] span{color:inherit}
+.court-app .owner{margin:20px 0 24px;border-block:1px solid var(--line);padding:16px 0;color:#43536a;font-size:14px}
+.court-app .owner span:first-child{font-weight:650;color:var(--ink)}
+.court-app #count{font-weight:650;color:var(--link)}
+.court-app #solo{margin-top:8px}
+.court-app .preview-note{text-align:center}
+.court-app .policy-line{font-size:14px;color:var(--grey);border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
+.court-app .person{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:0 10px;align-items:center;margin-top:14px}
+.court-app .person button{height:40px;justify-content:center;color:#556781}
+.court-app .person button:hover{color:#ac2116;background:#ffeded;border-radius:6px}
+.court-app .person [aria-invalid=true]{border-color:#c33e34}
+.court-app .person-preview{grid-column:2/-1;color:#1d7a52;font-size:13px;margin-top:4px;min-height:20px}
+.court-app .person-preview.is-invalid{color:#a32922}
+.court-app .person-preview.is-warning{color:#986b16}
+.court-app .participant-help{margin-top:8px;font-size:14px}
+.court-app .row-error{color:#a22217;grid-column:2;font-size:14px;margin-top:3px}
+.court-app .row-error:empty,.court-app .validation-summary-valid{display:none}
+.court-app .warning,.court-app #checked{color:#962414;background:#fff0eb;padding:12px 14px;margin-top:15px;border-left:3px solid #ce331b}
+.court-app .valid-note,.court-app #checked{color:#123d75;background:#e2edff;border-color:var(--blue)}
+.court-app .warning ul{margin-bottom:0}
+.court-app #add{margin:16px 0 9px}.court-app #court-form .primary{width:100%;margin:26px 0 10px;min-height:47px}
+.court-app .btn.primary:hover{background:#0043ce}
+.campus-nav{background:#1048b6;min-height:72px;padding:12px 0}
+.campus-nav .container,.campus-content,.campus-footer .container{max-width:1176px}
+.campus-nav .navbar-brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:23px;margin-right:50px}
+.campus-nav .navbar-brand small{font-size:14px;border-left:1px solid #fff6;padding-left:12px;font-weight:500}
+.campus-nav .navbar-nav{gap:12px}
+.campus-nav .navbar-nav .nav-link{color:#ebf2ff;font-weight:500;text-decoration:none;overflow-wrap:anywhere}
+.campus-nav .nav-link:is([aria-current],:hover){color:white;background:#ffffff20;border-radius:6px}
+.campus-nav .navbar-nav .nav-link[aria-current]{font-weight:700}
+body.campus{display:flex;flex-direction:column;min-height:100vh;margin:0;background:#f5f8fd;color:#162943}
+.campus-content{flex:1;padding-top:28px}
+.campus-footer{margin-top:32px;padding:20px 0;font-size:13px}
+.campus-content .court-app{padding-top:0;padding-bottom:0;overflow-wrap:anywhere}
+.campus-content .court-app .btn-close{background:transparent var(--bs-btn-close-bg,none) center/1em auto no-repeat}
+.campus[data-page=Account] .campus-content{max-width:496px;padding:44px 24px}
+.campus[data-page=Account] .row>div{width:100%}
+.campus[data-page=Account] .form-control{min-height:46px}
+.court-app #court-form{background:white;padding:26px;border-radius:8px;border:1px solid var(--line)}
+.court-app .booking{display:grid;grid-template-columns:172px minmax(0,1fr) auto;gap:24px;align-items:center;background:white;padding:20px;border:1px solid var(--line);border-radius:8px;margin-bottom:14px}
+.court-app .booking img{width:100%;height:100px;object-fit:cover;border-radius:5px}
+.booking .state{display:inline-block;font-size:13px;vertical-align:middle;margin-left:8px;padding:4px 9px;background:#eff2f7;color:#506079;border-radius:4px}
+.booking .PendingReview{background:#fff3d9;color:#854607}.booking .Approved{background:#dff6eb;color:#056044}
+.court-app .booking p{margin-top:7px}.court-app .booking .actions{flex-wrap:wrap}
+.cancel{position:relative;width:fit-content;display:inline-block}
+.cancel summary{padding:10px;color:#ab3025;font-weight:600;list-style:none}
+.cancel form{background:white;max-width:330px;border:1px solid var(--line);border-radius:6px;padding:16px}
+.cancel[open] summary{color:var(--grey)}.cancel[open] summary:after{content:' · 收起'}
+.court-app .cancel p{margin:8px 0 12px;color:var(--grey);font-size:14px}
+.court-app .btn.danger{background:#b13427;color:white;border-color:#b13427}
+.court-app .sports{flex-wrap:wrap}
+@media(max-width:990px){
+  .campus-nav .navbar-nav{gap:0}.campus-nav .nav-link{padding:9px}
+  .court-app .booking{grid-template-columns:1fr;gap:12px}.court-app .booking img{display:none}
+}
+@media(max-width:710px){
+  .campus-content{padding:18px 15px}.campus-nav{min-height:58px;padding:6px 0}
+  .campus-nav .navbar-brand{margin-right:8px}.court-app #court-form{padding:16px}
+  .court-app .booking{padding:14px}.court-app .booking .actions{gap:6px}
+  .court-app .owner span:last-child{white-space:nowrap}
+  .court-app .slot{font-size:14px}.court-app .slot span{font-size:13px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .court-app .art img{transition:transform .25s ease}.court-app .art:hover img{transform:scale(1.035)}
+}
+@media(max-width:1030px){
+  .court-app .venues{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .court-bar{gap:32px}.court-bar nav{gap:24px}.court-app .slot-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:820px){
+  .court-logo small{display:none}.court-app .filters{gap:12px}.court-app .summary{padding:14px}
+  .court-app .sports{gap:4px}.court-app .sports button{padding:7px 11px}
+  .court-app .detail{grid-template-columns:1fr;gap:28px}.court-app .cover{max-height:220px}
+}
+@media(max-width:710px){
+  .court-app .day-totals{font-size:13px;gap:3px 12px;justify-content:space-between}
+  .court-app .day-totals span:first-child{width:100%}
+  .court-app .day-totals b{font-size:14px}
+  .court-bar.container,.court-app.container{width:100%;padding-inline:18px}
+  .court-bar{flex-wrap:wrap;gap:0;padding-top:13px}.court-bar nav{order:3;width:100%;justify-content:space-between;gap:0;margin-top:4px;height:47px}
+  .court-logo{font-size:21px;gap:7px}.court-user span{margin-right:2px}.court-bar nav a{font-size:15px}
+  .court-app{padding-top:20px}.court-app h1{font-size:24px}.court-app h2{font-size:18px}
+  #court-list .court-heading{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}.court-app .lookup{width:100%;padding:8px 11px;min-width:0;gap:6px}
+  .court-app .actions{width:100%;gap:8px}.court-app #favorites{white-space:nowrap;padding:8px 11px;font-size:14px}
+  .court-app .dates{gap:2px;margin:14px 0;padding:3px}.court-app .dates a{border-radius:5px;padding:7px 0}
+  .court-app .dates small{font-size:12px}.court-app .detail .dates strong,.court-app .dates strong{font-size:14px}
+  .court-app .sports,.court-app .options{width:100%;justify-content:space-between}
+  .court-app .options .party{border:none;padding:0}
+  .court-app .sports button{font-size:14px;padding:7px 10px}.court-app .filters{margin-bottom:14px}
+  .court-app .venues{grid-template-columns:1fr}.court-app .availability{margin-top:12px;padding-top:10px}
+  .court-app .detail .location{margin-top:9px;font-size:14px}.court-app .detail h1{font-size:22px}
+  .court-app .detail{gap:16px}.court-app .ticket{margin-top:14px;padding:14px 0 4px;border-bottom:1px solid var(--line)}
+  .court-app .ticket div{margin-bottom:9px}.court-app .ticket dd{font-size:14px}
+  .court-app .policy{margin-top:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .court-app .policy p{margin-top:5px;line-height:1.55;font-size:13px}
+  .court-app .detail .cover{max-height:130px}.court-app .detail .dates{margin:12px 0}
+  .court-app .date-picker-row{grid-template-columns:1fr;gap:8px;margin:14px 0}
+  .court-app .date-picker{grid-column:auto;justify-content:flex-start;flex-wrap:wrap}
+  .court-app .date-picker label{width:100%}
+  .court-app .date-picker input{flex:1;min-width:0}
+  .court-app .owner{margin:12px 0;padding:12px 0}
+  .court-app .slot{font-size:15px}.court-app .cover,.court-app .back{margin-bottom:16px}
+}
+@media(max-width:380px){
+  .court-app .sports button{padding-inline:5px}.court-app .dates strong,.court-app .detail .dates strong{font-size:12px}.court-app .dates{gap:1px;padding:2px}
+  .court-app .availability a{padding:10px 8px;gap:4px}.court-app .capacity{font-size:12px}
+  .court-app .summary{padding:12px}.court-app .availability{font-size:13px}.court-app .owner{font-size:13px}
+  .court-app .detail .between h2{font-size:17px}.court-app .detail .link{font-size:13px}
+}

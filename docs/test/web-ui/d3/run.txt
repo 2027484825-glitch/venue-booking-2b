@@ -1,0 +1,6 @@
+2026-12-30T06:46:00.438Z
+Identity: no JS return to 4-person form; self and duplicate rejected on POST; user -> Admin 403
+M3/M4: search + size=4 + duplicate + unknown + retry -> #1, 3 seats
+R1/R2/R3: left 4->1->0->1->4; stale 4 rejected; participant cancel denied; owner free cancel; repeated cancel denied
+R1: slot=113 concurrent clients=2; success=1 rejected=1 pending=1
+Admin dashboard + user navigation; no 5xx / JS exceptions; PASS
