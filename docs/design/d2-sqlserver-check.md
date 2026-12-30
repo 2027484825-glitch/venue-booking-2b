@@ -18,6 +18,8 @@ dotnet run --project tools/D2SqlCheck/D2SqlCheck.csproj
 | --- | --- |
 | 迁移与表结构 | 已应用首次迁移，无待执行迁移。Reservations.Participants 为 nvarchar(max)，无 Participant 或 Participants 表 |
 | 并发列 | VenueSlots、Reservations、SwapRequests、BookingRestrictions 均有 rowversion 列 |
+| 七天排期 | 查询有时间上下界，首尾缺段能补齐，范围外两段仍保留，回滚后恢复 294 段 |
+| 旧版本写入 | 同一时段的两份快照先后占位，第二次保存触发 DbUpdateConcurrencyException，回滚后占位为 0 |
 | 同日初始化两次 | 两次均为 3 个场地，容量依次为 3、1、4。每场自当天起 7 天，每天 08:00 至 22:00 共 14 段，每段 1 小时。每场 98 段，合计 294 段 |
 | 账号 | 1 名 Admin、4 名 User，角色关联符合种子配置 |
 | 查询与回读 | user1 发起、user2 参加、user3 未参加。三人查询分别命中 1、1、0 条，user2 有效占位，user3 未占位 |
@@ -77,3 +79,22 @@ PASS: D2 SQL Server checks completed
 [网页提交结果](../personal/202421054009/images/d2/submitted.png) · [SSMS 逐人核对结果](../personal/202421054009/images/d2/booking.png)
 
 本单有 3 人，恰好占满该时段。`OccupiedCount` 统计整个时段的占位数，多笔预约共享时段时，需要汇总有效预约再核对。本次未测试并发抢位。
+
+### 21:34 补测七天排期和旧版本写入
+
+在 `feature/infra-db`（代码提交 `ebe747c`）运行仓库内的 `tools/D2SqlCheck`，验收库为 `Venue2B_D2_20261230_213412_3e4fab`。迁移、两次初始化、账号和参与者查询均通过。
+
+原先按场地查询所有已有时段，排期只用到七天内的数据。现在查询和生成共用同一段日期范围，从当天零点开始，到第八天零点前结束。三个场地的查询都在 SQL Server 端按场地和起止时间筛选，沿用现有的 `(VenueId, StartTime)` 唯一索引，无需增加迁移。
+
+在事务内删除体育馆1号场首日 08:00 和末日 21:00 两段，另加前一天 23:00 和第八天 00:00 两段。重新初始化后，首尾重新出现，范围外两条记录的编号保留，总数为 296。回滚后重新逐场核对，仍为每场 98 段。
+
+占位检查在同一事务内读取容量为 1 的时段，保留两份相同版本的快照。第一份保存成功，第二份使用旧版本保存时触发 `DbUpdateConcurrencyException`。回读的版本与第一次写入后一致，已占 1，回滚后为 0。这里验证了数据库拒绝过期写入的行为，两个独立请求抢位及 50 并发压测另行验证。
+
+```text
+PASS: seed window / restored 2 slots / preserved 2 outside / rollback 294
+PASS: rowversion / stale write rejected / occupied 1 of 1 / rollback 0
+PASS: ListByUserAsync / OPENJSON / userId
+PASS: requester=1, participant=1, unrelated=0, active seat checks
+PASS: rollback / 0 reservations / 0 occupied seats
+PASS: D2 SQL Server checks completed
+```
