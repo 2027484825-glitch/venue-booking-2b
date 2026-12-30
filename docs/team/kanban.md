@@ -38,7 +38,7 @@
 | 编号 | 任务 | 交付物 | 状态 | 下一步 |
 |------|------|--------|------|--------|
 | D1-G1 | 识别实体/值对象/聚合 | 实体清单、状态机草案 | 初稿完成（含在 er.md） | 与需求说明对齐 |
-| D1-G2 | ER 图 | `docs/design/er.md` | 初稿完成（已合入 dev） | D1 评审/双人复核 |
+| D1-G2 | ER 图 | `docs/design/er.md` | 已复核（参与者存储设计） | 对照 EF 映射与首次迁移，无独立参与者表，D2 验证回读 |
 | D1-G3 | R1—R5 边界案例表 | `docs/design/rules-boundary.md` | 已完成双人复核（卢柳妍；Q1/Q4 待教师确认） | 执行测试后补证据 |
 | D1-G4 | 领域接口清单 | `docs/design/domain-interfaces.md` | 已完成（已合并 dev） | D2 联调 |
 
@@ -74,7 +74,7 @@
 | 验收项 | 负责人 | 状态 | 证据 |
 |--------|--------|------|------|
 | 需求说明 | 卢柳妍 | 已确认 | `docs/requirements/requirements.md` |
-| ER 图 | 高鑫杰 | 已提交（D1 评审） | `docs/design/er.md` |
+| ER 图 | 高鑫杰 | 已复核（参与者 JSON 存储） | `docs/design/er.md` |
 | 分工表 | 卢柳妍 | 已确认 | `docs/team/division.md` |
 | R1—R5 边界案例表 | 高鑫杰 | 已复核（Q1/Q4 待教师确认） | `docs/design/rules-boundary.md` |
 | 页面清单/原型 | 叶娴雅 | 已提交（feature/web-ui） | `docs/design/pages.md` |
