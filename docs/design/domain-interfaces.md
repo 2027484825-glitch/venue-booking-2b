@@ -1,18 +1,18 @@
 # 体育场馆预约系统 · 领域接口清单
 
-D1 · 2026-12-29 · 领域与架构 · 对照 dev 的 `3bf012f`
+D2 · 2026-12-30 · 领域与架构 · 基于 dev 的 `5bef9d9`，对照 `ed1f20c` 和 `b9fa3af`
 
-[ER 图](er.md)第四节记录了初步设计。本清单用当前源码中的接口名，供前台、后台和数据层联调。方法签名省略末尾可选的 `CancellationToken cancellationToken = default`。本次只核对接口和调用关系，未运行集成测试。
+[ER 图](er.md)第四节记录了初步设计。本清单用当前源码中的接口名，供前台、后台和数据层联调。方法签名省略末尾可选的 `CancellationToken cancellationToken = default`。应用服务签名未改动。参见 [D2 自动测试和网站验证](../personal/202421054029/d2-verification.md)。
 
 ## 1. 从业务操作找到代码
 
 | 规则 | 应用入口 | 领域行为与数据变化 | [边界案例](rules-boundary.md) |
 |---|---|---|---|
-| R1 预约 | IReservationService.CreateAsync | VenueSlot.EnsureBookable 检查时段，Reservation.Create 加入发起人。Reserve 计人数，拒绝时 Release。审批通过不再扣一次。 | R1-03、05、12 |
-| R2 改名单 | AddParticipantAsync、RemoveParticipantAsync | 按当前登录者校验发起人。Reservation.AddParticipant 和 RemoveParticipant 改 JSON 名单，同一事务增减名额。 | R2-05、10、13、14 |
+| R1 预约 | IReservationService.CreateAsync | VenueSlot.EnsureBookable 检查时段，Reservation.Create 加入发起人。校验完整名单后统一 Reserve 人数，拒绝时 Release。审批通过不再扣一次。 | R1-03、05、12 |
+| R2 改名单 | AddParticipantAsync、RemoveParticipantAsync | 按当前登录者校验发起人。加人先检查时段总余量，再用 AddParticipant 修改 JSON 名单，移除走 RemoveParticipant，同一事务增减名额。 | R2-05、10、13、14 |
 | R3 取消 | CancelAsync、ForceCancelAsync | 开场前按剩余时间判断。恰好两小时免费，少一秒记发起人一次。强制取消保留原因及审计。 | R3-01、03、04、07 |
 | R4 资格 | GetRestrictionAsync、CreateAsync、AddParticipantAsync | BookingRestriction.RecordViolation 累计。IsBanned 判断截止时间，ResetIfExpired 清本期次数。历史违约单独保存。 | R4-04、05、09、10 |
-| R5 调换 | ISwapService.CreateAsync、ConfirmAsync、RejectAsync、WithdrawAsync | SwapRequest.Create 建申请。确认时重新读取双方状态、人数、时段及容量，ConfirmByTarget 和两单 ChangeSlot 一起提交。 | R5-02、07、10、16、17 |
+| R5 调换 | ISwapService.CreateAsync、ConfirmAsync、RejectAsync、WithdrawAsync | SwapRequest.Create 建申请。确认时重新读取双方状态、人数、时段及容量，按目标时段排除换出单，再检查其他订单。ConfirmByTarget 和两单 ChangeSlot 一起提交。 | R5-02、07、10、16、17 |
 
 **调换校验示例。** 甲场原占 3 人，换出 2 人、换入 1 人，结果为 2。乙场原占 2 人，换出 1 人、换入 2 人，结果为 3。若乙场容量为 2，调换失败，两边保持 3、2，不先改甲场。
 
@@ -161,3 +161,8 @@ Task AddAsync(ViolationRecord record);
 - 名单：测试账号添加后重读详情和“我参与的”，检查 [Participants 映射](../../src/SM.Infrastructure/Persistence/ApplicationDbContext.cs)、显示名快照、人数及剩余容量。
 - 事务：通过 BeginTransactionAsync 开始，保存成功后 CommitAsync。若中途失败，核对回滚后名单、时段人数、申请状态和审计。两个请求同时争最后一席时，最终只能增加一人。
 - 权限：登录用户编号由服务端传入。参与者直接调用移除接口也应失败，管理员接口另行验证角色。
+
+### D2 联调示例
+
+- 前台创建和加人时填写用户名或邮箱。两个输入解析为同一用户编号时，只能占一席。移除时传参与者的用户编号。失败时显示 `ServiceResult.Error`，保留可修改的输入，重新读取时段余量。已取消的单据不再显示取消入口。
+- 数据层核对 `HasActiveSeatAsync` 时，甲单从 A 换到 B，应在 B 排除即将换出的乙单，仍需检查 B 的第三张单。反向检查同理。用独立上下文重读两边的占用、名单和申请状态，验证事务结果。

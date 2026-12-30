@@ -56,10 +56,21 @@ SELECT name FROM sys.tables ORDER BY name;
 
 ## 5. 自动化测试
 
-- 测试代码：`tests/SM.Domain.Tests`（11 个 Domain 用例）、`tests/SM.Application.Tests`（4 个 Application 用例）。
+- 卢柳妍基线测试代码：`tests/SM.Domain.Tests`（11 个 Domain 用例）、`tests/SM.Application.Tests`（4 个 Application 用例）。
 - 构建：两个测试项目均编译通过。
-- 执行：本机 `dotnet test` 的 testhost 在受限环境下因 `OpenProcess` 被拒绝而无法启动；2026-12-30 复跑仍失败，x64 尝试也未能完成，**这不等于测试通过**。在正常终端环境（VS/普通 PowerShell）执行 `dotnet test` 后再把结果补到本表。
+- 基线执行：卢柳妍本机 `dotnet test` 的 testhost 在受限环境下因 `OpenProcess` 被拒绝而无法启动；2026-12-30 复跑仍失败，x64 尝试也未能完成，**这不等于测试通过**。在正常终端环境（VS/普通 PowerShell）执行 `dotnet test` 后再把结果补到本表。
 - 另外用等价的控制台冒烟验证了 R1 容量、R1 首尾相接、R4 三次违约/7 天边界、R5 调换生效、服务层容量与拼场；结果为 `ALL PASS`。该控制台冒烟不是 xUnit 结果，最终提交仍需以 `dotnet test` 为准。
+
+### 高鑫杰 · 12 月 30 日个人分支补测
+
+基于 dev `5bef9d9`，提交 `ed1f20c`、`b9fa3af`。构建 0 警告、0 错误。原有 15 项中 1 项输入与账号查找方式不符，修正后新增 28 项测试结果。以下为实际 xUnit 结果。
+
+| 项目 | 通过 | 失败 | 跳过 |
+|---|---:|---:|---:|
+| SM.Domain.Tests | 17 | 0 | 0 |
+| SM.Application.Tests | 26 | 0 | 0 |
+
+[运行步骤、逐项结果和脚本报告](../personal/202421054029/d2-verification.md)包含 15 项分层检查及 InMemory 网站预约、取消流程。SQL Server 仅验证生成脚本和查询翻译，未执行真实库并发与回滚。
 
 ## 6. D2 卢柳妍负责部分验收结论
 
@@ -67,12 +78,12 @@ SELECT name FROM sys.tables ORDER BY name;
 - D2 文档：Identity 方案、Admin 骨架、权限路由、数据库/JSON、测试计划/用例、分层检查表：**已完成**。
 - 代码提交：`a61b695`、`01cc370`；D2 文档：`63657b6`；合并 dev：`cb0efae`；本次 D2 收尾提交见 Git 历史。
 - D2 收尾修正：`/Account/AccessDenied` 现在返回 403，不再用 200 页面伪装成功；已重新验证未登录/普通用户/管理员三条路径。
-- 组员复核、D2 个人代码 commit、`dotnet test` 实际执行、周子然的 SQL Server 项目内验证、`feature/web-ui` 集成：**仍待完成**。
+- 基线交接时尚缺组员复核和 xUnit 结果，高鑫杰已完成第 5 节补测。周子然的 SQL Server 项目内验证、`feature/web-ui` 集成：**仍待完成**。
 
 ## 7. 待补
 
 - 在组员本机 SQL Server 上执行 R1—R5 完整用例并截图；
-- 高鑫杰/周子然/叶娴雅各自的 D2 代码 commit 与 D2 AI 记录；
+- 核对周子然、叶娴雅的 D2 代码和 AI 记录。高鑫杰的记录见[个人日志](../personal/202421054029/worklog.md)；
 - `feature/web-ui` 与正式 Application 服务/共享布局集成；
 - 50 并发压测证据（D5）；
 - D6 交叉验收缺陷报告；

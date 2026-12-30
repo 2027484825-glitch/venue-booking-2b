@@ -36,7 +36,7 @@ D2 代码基线由卢柳妍分支集成（AI 辅助生成）。按课程要求�
 ## 5. 已知环境限制（需要主责人复验）
 
 - 本机沙箱无法从 Web 进程连接 LocalDB；SQL Server 迁移/表结构已验证，但页面冒烟改用 InMemory。周子然需在自己的 SQL Server 环境复验并保留截图/命令；
-- 本机 `dotnet test` 的 testhost 因权限无法启动；测试代码可编译，高鑫杰需在正常终端执行 `dotnet test` 并补结果；
+- 卢柳妍环境的 testhost 因权限无法启动。高鑫杰已在个人分支执行 `dotnet test`，43 项通过，见[结果与范围](../personal/202421054029/d2-verification.md)。
 - 50 并发证据、D6 交叉验收、D7 部署/局域网访问尚未执行。
 
 ## 6. feature/web-ui 分支现状
