@@ -148,5 +148,10 @@ public sealed class AccountController : Controller
 
     [AllowAnonymous]
     [HttpGet]
-    public IActionResult AccessDenied() => View();
+    public IActionResult AccessDenied()
+    {
+        // 已登录但角色不足时，除了显示无权限页，也返回 403，避免把越权拦截伪装成成功响应。
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
+    }
 }
