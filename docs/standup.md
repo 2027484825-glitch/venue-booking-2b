@@ -117,6 +117,8 @@
 | B4 | 补 Identity/Admin/测试计划/层检查文档 | 卢柳妍 | D2 | 【已完成】文档/表格已补实 |
 | B5 | 组员接受仓库邀请并提交各自 AI 记录 | 全员 | D2 | 【已完成】4/4 已接受邀请；卢柳妍、高鑫杰、周子然、叶娴雅均已提交 D2 AI 记录 |
 
+> **D2 合并后复验**：周子然于 2026-12-30 23:16 对 `dev` `93e9101` 执行 `dotnet test` 得到 43/43（Domain 17、Application 26），并完成 SQL Server 的 `D2SqlCheck`（初始化、JSON 查询、旧版本写入拒绝、回滚）；构建 0 警告 / 0 错误。完整输出见 [D2 复验](test/d2-dev-93e9101-verification.txt)。
+
 ### 四、AI 复盘（第四问汇总）
 
 - 今天用 AI 生成代码基线、EF 配置和测试；AI 初版把 `IClock`/`IUserDirectory` 放到 Application，导致 Infrastructure 需要反向引用 Application，已移动到 Domain；InMemory 事务警告也已显式配置。

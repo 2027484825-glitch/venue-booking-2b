@@ -1,0 +1,100 @@
+D2  周子然  |  解决方案与 B2 数据库复验
+Repository: 2027484825-glitch/venue-booking-2b
+Source: origin/dev (PR #3, #4, #2 merged)
+Commit: 93e9101b3ebe6c1e33deb3cae197bf0cd1144f2c
+Local time: 2026-12-30 23:16:27 +08:00
+.NET SDK: 10.0.402
+Local checkout path replaced with <repo> in the output.
+
+Command: dotnet test .\VenueBooking.slnx
+  Determining projects to restore...
+  Restored <repo>\src\SM.Domain\SM.Domain.csproj (in 67 ms).
+  Restored <repo>\src\SM.Application\SM.Application.csproj (in 69 ms).
+  Restored <repo>\src\SM.Infrastructure\SM.Infrastructure.csproj (in 313 ms).
+  Restored <repo>\src\SM.Web\SM.Web.csproj (in 313 ms).
+  Restored <repo>\tests\SM.Domain.Tests\SM.Domain.Tests.csproj (in 404 ms).
+  Restored <repo>\tests\SM.Application.Tests\SM.Application.Tests.csproj (in 404 ms).
+  SM.Domain -> <repo>\src\SM.Domain\bin\Debug\net8.0\SM.Domain.dll
+  SM.Application -> <repo>\src\SM.Application\bin\Debug\net8.0\SM.Application.dll
+  SM.Domain.Tests -> <repo>\tests\SM.Domain.Tests\bin\Debug\net8.0\SM.Domain.Tests.dll
+Test run for <repo>\tests\SM.Domain.Tests\bin\Debug\net8.0\SM.Domain.Tests.dll (.NETCoreApp,Version=v8.0)
+  SM.Infrastructure -> <repo>\src\SM.Infrastructure\bin\Debug\net8.0\SM.Infrastructure.dll
+A total of 1 test files matched the specified pattern.
+  SM.Application.Tests -> <repo>\tests\SM.Application.Tests\bin\Debug\net8.0\SM.Application.Tests.dll
+Test run for <repo>\tests\SM.Application.Tests\bin\Debug\net8.0\SM.Application.Tests.dll (.NETCoreApp,Version=v8.0)
+
+Passed!  - Failed:     0, Passed:    17, Skipped:     0, Total:    17, Duration: 29 ms - SM.Domain.Tests.dll (net8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    26, Skipped:     0, Total:    26, Duration: 979 ms - SM.Application.Tests.dll (net8.0)
+Exit code: 0
+
+Command: dotnet test .\tests\SM.Application.Tests\SM.Application.Tests.csproj --no-build --filter FullyQualifiedName~AddParticipant_Rejects_Duplicate_And_Remove_Self --verbosity normal
+Build started 2026/12/30 23:16:32.
+Test run for <repo>\tests\SM.Application.Tests\bin\Debug\net8.0\SM.Application.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.5.3.1+6b60a9e56a (64-bit .NET 8.0.34)
+[xUnit.net 00:00:00.05]   Discovering: SM.Application.Tests
+[xUnit.net 00:00:00.09]   Discovered:  SM.Application.Tests
+[xUnit.net 00:00:00.09]   Starting:    SM.Application.Tests
+[xUnit.net 00:00:00.72]   Finished:    SM.Application.Tests
+  Passed SM.Application.Tests.ReservationServiceTests.AddParticipant_Rejects_Duplicate_And_Remove_Self [605 ms]
+
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 1.1680 Seconds
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.69
+Exit code: 0
+
+Command: dotnet run --project .\tools\D2SqlCheck\D2SqlCheck.csproj
+Database: Venue2B_D2_20261230_231637_1ec055    EF Core: 8.0.11.0
+Starting initialization 1/2
+Applied migrations: 20261229132246_InitialCreate
+PASS: InitialCreate, Participants column only, 4 rowversion columns
+Venue #1: slots=98
+Venue #2: slots=98
+Venue #3: slots=98
+PASS 1/2: 3 venues, 294 slots, 5 accounts, 2 roles
+Starting initialization 2/2
+Applied migrations: 20261229132246_InitialCreate
+PASS: InitialCreate, Participants column only, 4 rowversion columns
+Venue #1: slots=98
+Venue #2: slots=98
+Venue #3: slots=98
+PASS 2/2: 3 venues, 294 slots, 5 accounts, 2 roles
+SQL: WHERE [v].[VenueId] = @__venue_Id_0 AND [v].[StartTime] >= @__8__locals1_windowStart_1 AND [v].[StartTime] < @__8__locals1_windowEnd_2
+Applied migrations: 20261229132246_InitialCreate
+PASS: InitialCreate, Participants column only, 4 rowversion columns
+Venue #1: slots=98
+Venue #2: slots=98
+Venue #3: slots=98
+PASS: seed window / restored 2 slots / preserved 2 outside / rollback 294
+PASS: rowversion / stale write rejected / occupied 1 of 1 / rollback 0
+Participant query returned 1 row(s)
+SQL: FROM OPENJSON([r].[Participants], '$') WITH (
+PASS: ListByUserAsync / OPENJSON / userId
+PASS: requester=1, participant=1, unrelated=0, active seat checks
+PASS: rollback / 0 reservations / 0 occupied seats
+PASS: D2 SQL Server checks completed
+Exit code: 0
+
+Command: dotnet build .\VenueBooking.slnx --no-restore
+  SM.Domain -> <repo>\src\SM.Domain\bin\Debug\net8.0\SM.Domain.dll
+  SM.Domain.Tests -> <repo>\tests\SM.Domain.Tests\bin\Debug\net8.0\SM.Domain.Tests.dll
+  SM.Infrastructure -> <repo>\src\SM.Infrastructure\bin\Debug\net8.0\SM.Infrastructure.dll
+  SM.Application -> <repo>\src\SM.Application\bin\Debug\net8.0\SM.Application.dll
+  SM.Application.Tests -> <repo>\tests\SM.Application.Tests\bin\Debug\net8.0\SM.Application.Tests.dll
+  SM.Web -> <repo>\src\SM.Web\bin\Debug\net8.0\SM.Web.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.84
+Exit code: 0

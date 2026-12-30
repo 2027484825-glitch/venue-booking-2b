@@ -1,7 +1,7 @@
 # 测试执行记录（D2）
 
-> 环境：Windows 11 + .NET SDK 8.0 + SQL Server LocalDB / EF Core 8
-> 执行人：卢柳妍
+> 环境：Windows 11 + .NET SDK 8.0（合并后复验使用 10.0.402）+ SQL Server LocalDB / EF Core 8
+> 执行人：卢柳妍（基线）、高鑫杰（补测）、周子然（合并后复验）
 > 说明：本文件记录真实执行结果；环境限制单独注明，不用 InMemory 结果冒充 SQL Server 证据。
 
 ## 1. 构建
@@ -58,7 +58,7 @@ SELECT name FROM sys.tables ORDER BY name;
 
 - 卢柳妍基线测试代码：`tests/SM.Domain.Tests`（11 个 Domain 用例）、`tests/SM.Application.Tests`（4 个 Application 用例）。
 - 构建：两个测试项目均编译通过。
-- 基线执行：卢柳妍本机 `dotnet test` 的 testhost 在受限环境下因 `OpenProcess` 被拒绝而无法启动；2026-12-30 复跑仍失败，x64 尝试也未能完成，**这不等于测试通过**。在正常终端环境（VS/普通 PowerShell）执行 `dotnet test` 后再把结果补到本表。
+- 基线执行：卢柳妍本机 `dotnet test` 的 testhost 在受限环境下因 `OpenProcess` 被拒绝而无法启动；2026-12-30 复跑仍失败，x64 尝试也未能完成，**这不等于测试通过**。最终由周子然在正常环境对合并后的 `dev` 复跑，见下。
 - 另外用等价的控制台冒烟验证了 R1 容量、R1 首尾相接、R4 三次违约/7 天边界、R5 调换生效、服务层容量与拼场；结果为 `ALL PASS`。该控制台冒烟不是 xUnit 结果，最终提交仍需以 `dotnet test` 为准。
 
 ### 高鑫杰 · 12 月 30 日个人分支补测
@@ -72,19 +72,28 @@ SELECT name FROM sys.tables ORDER BY name;
 
 [运行步骤、逐项结果和脚本报告](../personal/202421054029/d2-verification.md)包含 15 项分层检查及 InMemory 网站预约、取消流程。SQL Server 仅验证生成脚本和查询翻译，未执行真实库并发与回滚。
 
+### 周子然 · D2 合并后最终复验（2026-12-30 23:16）
+
+基于 `dev` `93e9101`（PR #2、#3、#4 已合并），.NET SDK 10.0.402，Windows 本机：
+
+- `dotnet test .\VenueBooking.slnx`：**43/43 通过**（Domain 17、Application 26），Failed 0、Skipped 0，退出码 0。
+- `dotnet test ... --filter FullyQualifiedName~AddParticipant_Rejects_Duplicate_And_Remove_Self`：1/1 通过。
+- `tools/D2SqlCheck`：两次初始化均 294 个时段；`InitialCreate`、仅 Participants JSON 列、4 个 rowversion 列；七天窗口/缺段恢复/窗口外保留/回滚、旧版本写入被拒绝、`OPENJSON` 查询、发起人/参与者/无关用户 1/1/0、回滚占位 0，全部 PASS。
+- `dotnet build .\VenueBooking.slnx --no-restore`：0 警告 / 0 错误。
+
+完整输出：[d2-dev-93e9101-verification.txt](d2-dev-93e9101-verification.txt)。
+
 ## 6. D2 卢柳妍负责部分验收结论
 
 - Identity（注册/登录/退出/角色/账号种子）、Admin（Dashboard/场地/预约审批/强制取消/审计）、`Program.cs` 认证授权、权限策略/路由：**已完成**。
 - D2 文档：Identity 方案、Admin 骨架、权限路由、数据库/JSON、测试计划/用例、分层检查表：**已完成**。
 - 代码提交：`a61b695`、`01cc370`；D2 文档：`63657b6`；合并 dev：`cb0efae`；本次 D2 收尾提交见 Git 历史。
 - D2 收尾修正：`/Account/AccessDenied` 现在返回 403，不再用 200 页面伪装成功；已重新验证未登录/普通用户/管理员三条路径。
-- 基线交接时尚缺组员复核和 xUnit 结果，高鑫杰已完成第 5 节补测。周子然的 SQL Server 项目内验证、`feature/web-ui` 集成：**仍待完成**。
+- 组员复核和集成已完成：PR #3/#4/#2 已合并；D2 合并后由周子然在 `93e9101` 复验 43/43、SQL 复验和构建，见第 5 节。
 
 ## 7. 待补
 
-- 在组员本机 SQL Server 上执行 R1—R5 完整用例并截图；
-- 核对周子然、叶娴雅的 D2 代码和 AI 记录。高鑫杰的记录见[个人日志](../personal/202421054029/worklog.md)；
-- `feature/web-ui` 与正式 Application 服务/共享布局集成；
+- D2 站会实际时间、出席与决议确认（过程记录，见 `docs/standup.md`）；
 - 50 并发压测证据（D5）；
 - D6 交叉验收缺陷报告；
 - D7 空库迁移/局域网访问/README 10 分钟验证。

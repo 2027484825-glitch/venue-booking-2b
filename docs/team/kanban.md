@@ -148,4 +148,5 @@
 | Identity/Admin 代码 | 卢柳妍 | 已完成 | `AccountController`、`Areas/Admin` |
 | 测试计划/用例 | 卢柳妍 | 已完成 | `docs/test/` |
 | 分层检查 | 卢柳妍 | 已完成：PASS 15/0/0 | `docs/design/layer-check-report.md` |
+| 自动化测试 / SQL 复验 | 高鑫杰 / 周子然 | 已完成：43/43；SQL D2 复验通过；构建 0 警告/0 错误（`93e9101`） | [D2 合并后复验](../test/d2-dev-93e9101-verification.txt) |
 | 组员复核/个人提交 | 高鑫杰/周子然/叶娴雅 | 已完成：三人提交已合入 `dev` | 高鑫杰 PR #3、周子然 PR #4、叶娴雅 PR #2 |
