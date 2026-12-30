@@ -79,9 +79,9 @@ public class ReservationServiceTests
         Assert.True(created.IsSuccess);
         var id = created.Data!.Id;
 
-        var added = await service.AddParticipantAsync(id, "u1", "u2");
+        var added = await service.AddParticipantAsync(id, "u1", "user2");
         Assert.True(added.IsSuccess, added.Error);
-        var duplicate = await service.AddParticipantAsync(id, "u1", "u2");
+        var duplicate = await service.AddParticipantAsync(id, "u1", "user2");
         Assert.False(duplicate.IsSuccess);
         Assert.Contains("已在名单中", duplicate.Error);
 
