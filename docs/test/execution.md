@@ -83,6 +83,17 @@ SELECT name FROM sys.tables ORDER BY name;
 
 完整输出：[d2-dev-93e9101-verification.txt](d2-dev-93e9101-verification.txt)。
 
+### 高鑫杰 · 合并后独立复验（2026-12-30 23:32）
+
+复验时本地 HEAD 与远端 `dev` 都是 `6d63b17`，包含 PR #2、#3、#4。从 `93e9101` 到该版本仅文档有变化。Windows 本机使用 .NET SDK 9.0.320 和本地 NuGet 缓存。默认并行运行未完成，改用 `dotnet test .\VenueBooking.slnx -m:1` 限制 MSBuild 并行度，未过滤用例。
+
+| 项目 | 通过 / 总数 | 失败 | 跳过 | 用时 |
+|---|---:|---:|---:|---:|
+| SM.Application.Tests | 26 / 26 | 0 | 0 | 778 ms |
+| SM.Domain.Tests | 17 / 17 | 0 | 0 | 21 ms |
+
+合计 **43/43**，退出码 0。[完整命令与输出](d2-dev-6d63b17-verification.txt)及[输出页截图](d2-dev-6d63b17-verification.jpeg)已将本地项目路径替换为 `<repo>`。本次运行范围为解决方案测试，SQL Server 专项复验另见周子然的记录。
+
 ## 6. D2 卢柳妍负责部分验收结论
 
 - Identity（注册/登录/退出/角色/账号种子）、Admin（Dashboard/场地/预约审批/强制取消/审计）、`Program.cs` 认证授权、权限策略/路由：**已完成**。
@@ -93,7 +104,7 @@ SELECT name FROM sys.tables ORDER BY name;
 
 ## 7. 待补
 
-- D2 站会实际时间、出席与决议确认（过程记录，见 `docs/standup.md`）；
+- D2 未召开原拟腾讯会议，见[工作汇总](../standup.md)，由组长核对后续安排。
 - 50 并发压测证据（D5）；
 - D6 交叉验收缺陷报告；
 - D7 空库迁移/局域网访问/README 10 分钟验证。
