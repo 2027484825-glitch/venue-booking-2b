@@ -1,5 +1,28 @@
 # D3 前台验收 · 2026-12-30
 
+## 九场地演示与复测
+
+下方原始验收使用小组默认的 3 个场地。新版演示在独立 LocalDB 中保留这 3 个，补入 D2 的 6 个场地和排期。小组初始化代码、迁移、已有场次和占位不变。普通启动仍使用组内配置；演示请在仓库根目录执行：
+
+```powershell
+./docs/test/web-ui/d3/start-courts.ps1
+```
+
+需要 Windows、.NET 8 SDK 与运行时、SQL Server LocalDB 和 sqlcmd。可用 `-Dotnet` 指定 dotnet.exe。打开 `http://127.0.0.1:5401/Venues`，可注册本机测试账号。脚本默认使用 `WebD3_Courts`，输出后台进程 PID。下次启动会补齐从当天起 7 天的排期，每场地每天 08:00 至 22:00 共 14 场。日期可查询，不代表已发布时段。`courts.sql` 仅接受 `WebD3_` 前缀的 LocalDB；当天重跑新增 0 场地、0 时段。
+
+逐场复测另开空库，需 Node.js、Playwright 和 Edge。它会注册测试账号并保留已取消订单，请勿在日常演示库执行。旧 `flow.cjs` 按 3 场地基线验收，两种测试不要共用库。
+
+```powershell
+./docs/test/web-ui/d3/start-courts.ps1 -Port 5402 -Database WebD3_CourtsCheck
+$env:ASPNETCORE_URLS = 'http://127.0.0.1:5402'
+$env:D3_ISOLATED = 'yes'
+node docs/test/web-ui/d3/courts.cjs
+```
+
+12 月 30 日实测：3 + 6 = 9 个场地，294 + 588 = 882 个时段。次日全天 616 人次，12 人同行只显示室内篮球全场（1 / 9）。9 个场地各提交一单、确认待审核后免费取消，逐场复查名额恢复；SQL 复核涉及 9 个不同场地、9 单状态为 4、总占位 0。
+
+## 原始三场地验收
+
 范围：第八组卡 2-B，正式 `SM.Web` + Identity + Application + EF Core 8 + SQL Server LocalDB。使用独立本机数据库和测试账号。前台实现 `f5128b6`，同步组长 403 修复后为 `d71b643`。日期采用服务端本地时间，JSON 中 `Z` 为 UTC。
 
 ## 预约、拼场、取消

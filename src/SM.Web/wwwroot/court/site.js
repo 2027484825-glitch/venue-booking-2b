@@ -54,7 +54,8 @@
           ((only.checked || size>1) && !first) || (fav.ariaPressed === 'true' && !marked);
         if (!card.hidden) count++;
       }
-      byId('total').textContent = `共 ${count} 个场地`;
+      byId('total').textContent = count === cards.length
+        ? `共 ${count} 个场地` : `显示 ${count} / ${cards.length} 个场地`;
       byId('no-results').hidden = count !== 0;
       const limit = Math.max(0,...cards.filter(c=>kind==='全部' || c.dataset.kind===kind).map(c=>Number(c.dataset.capacity)));
       byId('size-reason').textContent = size>limit && limit>0
