@@ -1,0 +1,11 @@
+{
+  "started": "2026-12-30T06:43:36.171Z",
+  "slot": 115,
+  "clients": 50,
+  "elapsedMs": 103,
+  "submitted": 1,
+  "conflict": 4,
+  "full": 45,
+  "other": 0,
+  "rawMatches": 0
+}
