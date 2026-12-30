@@ -17,6 +17,8 @@ public static class DbInitializer
         CancellationToken cancellationToken = default)
     {
         var now = DateTime.Now;
+        var windowStart = now.Date;
+        var windowEnd = windowStart.AddDays(7);
         foreach (var seed in SeedVenues)
         {
             var venue = await db.Venues.FirstOrDefaultAsync(v => v.Name == seed.Name, cancellationToken);
@@ -28,15 +30,15 @@ public static class DbInitializer
             }
 
             var existingStarts = await db.VenueSlots
-                .Where(s => s.VenueId == venue.Id)
+                .Where(s => s.VenueId == venue.Id &&
+                            s.StartTime >= windowStart && s.StartTime < windowEnd)
                 .Select(s => s.StartTime)
                 .ToListAsync(cancellationToken);
             var existingSet = existingStarts.ToHashSet();
 
             var slots = new List<VenueSlot>();
-            for (var day = 0; day < 7; day++)
+            for (var date = windowStart; date < windowEnd; date = date.AddDays(1))
             {
-                var date = DateTime.Today.AddDays(day);
                 for (var hour = 8; hour < 22; hour++)
                 {
                     var start = date.AddHours(hour);

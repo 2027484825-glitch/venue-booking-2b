@@ -44,6 +44,8 @@ try
         Console.WriteLine($"PASS {pass}/2: 3 venues, 294 slots, 5 accounts, 2 roles");
     }
 
+    await CheckSeedWindow(cs, today);
+    await CheckSlotConflict(cs);
     await CheckReservations(cs);
     Console.WriteLine("PASS: D2 SQL Server checks completed");
     return 0;
@@ -105,6 +107,72 @@ static async Task CheckSeed(ApplicationDbContext db, DateTime today)
         "user2@campus.local/User", "user3@campus.local/User", "user4@campus.local/User" };
     Check(await db.Users.CountAsync() == 5 && await db.Roles.CountAsync() == 2 &&
           members.Select(m => $"{m.UserName}/{m.Role}").ToHashSet().SetEquals(expected), "账号或角色关联异常");
+}
+
+static async Task CheckSeedWindow(string connection, DateTime today)
+{
+    var commands = new List<string>();
+    var options = new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlServer(connection)
+        .LogTo(commands.Add, new[] { RelationalEventId.CommandExecuted }).Options;
+    await using var db = new ApplicationDbContext(options);
+    await using var tx = await db.Database.BeginTransactionAsync();
+    var venueId = await db.Venues.Where(v => v.Name == "体育馆1号场").Select(v => v.Id).SingleAsync();
+    var slots = db.VenueSlots.Where(s => s.VenueId == venueId);
+    var first = today.AddHours(8);
+    var last = today.AddDays(6).AddHours(21);
+    var missing = await slots.Where(s => s.StartTime == first || s.StartTime == last).ToListAsync();
+    Check(missing.Count == 2, "缺少首尾测试时段");
+    db.VenueSlots.RemoveRange(missing);
+    var before = new VenueSlot(venueId, today.AddHours(-1), today, 2);
+    var end = today.AddDays(7);
+    var after = new VenueSlot(venueId, end, end.AddHours(1), 2);
+    db.VenueSlots.AddRange(before, after);
+    await db.SaveChangesAsync();
+    db.ChangeTracker.Clear();
+
+    commands.Clear();
+    await DbInitializer.SeedAsync(db);
+    var reads = commands.Where(sql => sql.Contains("FROM [VenueSlots]")).ToArray();
+    Check(reads.Length == 3 && reads.All(sql => sql.Contains("[StartTime] >=") && sql.Contains("[StartTime] < ")),
+        "种子查询未在 SQL Server 端限定起止时间");
+    Console.WriteLine("SQL: " + reads[0].Split('\n').Single(line => line.Contains("WHERE")).Trim());
+    Check(await slots.CountAsync(s => s.Id == before.Id || s.Id == after.Id) == 2, "窗口外时段被改动");
+    Check(await slots.CountAsync(s => s.StartTime == first || s.StartTime == last) == 2 &&
+          await db.VenueSlots.CountAsync() == 296, "窗口内未按预期补齐首尾时段");
+    await tx.RollbackAsync();
+    await CheckSeed(db, today);
+    Console.WriteLine("PASS: seed window / restored 2 slots / preserved 2 outside / rollback 294");
+}
+
+static async Task CheckSlotConflict(string connection)
+{
+    var options = new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlServer(connection).Options;
+    await using var db = new ApplicationDbContext(options);
+    await using var tx = await db.Database.BeginTransactionAsync();
+    var slot = await db.VenueSlots.Where(s => s.Capacity == 1 && s.StartTime > DateTime.Now)
+        .OrderBy(s => s.StartTime).FirstAsync();
+    // 先保留同一版本的第二份快照，再按固定顺序写入，避免依赖线程调度。
+    var stale = await db.VenueSlots.AsNoTracking().SingleAsync(s => s.Id == slot.Id);
+    slot.Reserve(1);
+    await db.SaveChangesAsync();
+    db.ChangeTracker.Clear();
+    db.Attach(stale);
+    stale.Reserve(1);
+    try
+    {
+        await db.SaveChangesAsync();
+        throw new InvalidOperationException("旧版本占位写入未被拒绝");
+    }
+    catch (DbUpdateConcurrencyException ex) when (ex.Entries.Single().Entity == stale)
+    {
+        db.ChangeTracker.Clear();
+    }
+    var saved = await db.VenueSlots.AsNoTracking().SingleAsync(s => s.Id == slot.Id);
+    Check(saved.OccupiedCount == 1 && saved.RowVersion.SequenceEqual(slot.RowVersion), "首次占位被覆盖");
+    await tx.RollbackAsync();
+    Check(await db.VenueSlots.Where(s => s.Id == slot.Id).Select(s => s.OccupiedCount).SingleAsync() == 0,
+        "占位冲突验证回滚失败");
+    Console.WriteLine("PASS: rowversion / stale write rejected / occupied 1 of 1 / rollback 0");
 }
 
 static async Task CheckReservations(string connection)
