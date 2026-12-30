@@ -149,9 +149,10 @@ public sealed class SwapService : ISwapService
             return ServiceResult<SwapRequestDto>.Failure("目标时段无法容纳己方人数，调换失败。");
         }
 
+        // 仅排除即将从该时段换出的订单，仍须拦截第三张订单上的重复占位。
         foreach (var participant in source.Participants)
         {
-            if (await _reservations.HasActiveSeatAsync(targetSlot.Id, participant.UserId, source.Id, cancellationToken))
+            if (await _reservations.HasActiveSeatAsync(targetSlot.Id, participant.UserId, target.Id, cancellationToken))
             {
                 return ServiceResult<SwapRequestDto>.Failure($"{participant.DisplayName} 在目标时段已有占位，调换失败。");
             }
@@ -159,7 +160,7 @@ public sealed class SwapService : ISwapService
 
         foreach (var participant in target.Participants)
         {
-            if (await _reservations.HasActiveSeatAsync(sourceSlot.Id, participant.UserId, target.Id, cancellationToken))
+            if (await _reservations.HasActiveSeatAsync(sourceSlot.Id, participant.UserId, source.Id, cancellationToken))
             {
                 return ServiceResult<SwapRequestDto>.Failure($"{participant.DisplayName} 在源时段已有占位，调换失败。");
             }

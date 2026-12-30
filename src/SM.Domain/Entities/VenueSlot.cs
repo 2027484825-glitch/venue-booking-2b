@@ -61,18 +61,22 @@ public class VenueSlot
         }
     }
 
-    public void Reserve(int count)
+    public void EnsureCapacity(int count)
     {
         if (count <= 0)
         {
             throw new DomainException("占位人数必须大于 0。");
         }
 
-        if (OccupiedCount + count > Capacity)
+        if (count > Remaining)
         {
             throw new DomainException("该时段已满，请选择其他时段。");
         }
+    }
 
+    public void Reserve(int count)
+    {
+        EnsureCapacity(count);
         OccupiedCount += count;
     }
 

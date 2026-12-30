@@ -1,6 +1,6 @@
 # 体育场馆预约系统 · 领域设计与 ER 图
 
-第 8 组 · 卡 2-B ｜ D1 · 2026-12-29 ｜ 设计评审稿
+第 8 组 · 卡 2-B ｜ D1 · 2026-12-29 ｜ 已复核（参与者存储设计）
 
 [需求说明](../requirements/requirements.md) · [边界案例](rules-boundary.md)
 
@@ -126,7 +126,7 @@ erDiagram
 
 ### 路线 B 的持久化约定
 
-SQL Server 的 Reservation 表用一个 Participants 列保存完整 JSON 数组，可用 EF Core 8 的 owned collection 配合 ToJson() 映射。JSON 条目仅是名单快照，不建立 Participant 表，不单独创建成员仓储。约定小驼峰键名，D2 用真实回读确认映射。
+**2026-12-30 源码复核（Codex 辅助，`dev@c71a7e4`）**　[Participant](../../src/SM.Domain/ValueObjects/Participant.cs) 是预约内的值对象。[EF 映射](../../src/SM.Infrastructure/Persistence/ApplicationDbContext.cs) 用 `OwnsMany` 和 `ToJson("Participants")` 保存集合。[首次迁移](../../src/SM.Infrastructure/Persistence/Migrations/20261229132246_InitialCreate.cs) 在 `Reservations` 表中创建 `Participants` 列（`nvarchar(max)`），未建独立参与者表。JSON 使用下列小驼峰键名，实际读写由 D2 联调验证。
 
 ```json
 [
