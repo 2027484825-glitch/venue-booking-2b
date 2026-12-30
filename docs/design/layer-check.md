@@ -90,26 +90,26 @@ powershell -ExecutionPolicy Bypass -File tools/check-layers.ps1 -SolutionRoot .
 
 ## 5. 检查结果记录
 
-> D2 项目骨架完成后运行脚本，把实际输出/关键结果贴到下表；未运行前不要写“通过”。
+> D2 代码基线完成后已运行脚本，以下为实际结果；完整命令输出见 [layer-check-report.md](layer-check-report.md)。
 
 | 编号 | 检查项 | 期望 | 实际 | 结论 | 证据 |
 |------|--------|------|------|------|------|
-| L1 | Domain 项目引用 | 无 | 【待运行】 | 【待填】 | 【命令输出/commit】 |
-| L2 | Domain 包/框架引用 | 无 | 【待运行】 | 【待填】 | 【命令输出】 |
-| L3 | Domain 禁止 using | 无 | 【待运行】 | 【待填】 | 【搜索结果】 |
-| L4 | Application 项目引用 | 只有 Domain | 【待运行】 | 【待填】 | 【命令输出】 |
-| L5 | Application EF 包 | 无 | 【待运行】 | 【待填】 | 【命令输出】 |
-| L6 | Application EF using | 无 | 【待运行】 | 【待填】 | 【搜索结果】 |
-| L7 | Application MVC/Identity | 建议无 | 【待运行】 | 【待填】 | 【搜索结果】 |
-| L8 | Infrastructure 项目引用 | Domain；不含 Application/Web | 【待运行】 | 【待填】 | 【命令输出】 |
-| L9 | Infrastructure EF 包 | 有 | 【待运行】 | 【待填】 | 【命令输出】 |
-| L10 | Infrastructure Identity EF 包 | 有 | 【待运行】 | 【待填】 | 【命令输出】 |
-| L11 | Infrastructure FrameworkReference | 视实现 | 【待运行】 | 【待填】 | 【csproj】 |
-| L12 | Web 项目引用 | Application + Infrastructure | 【待运行】 | 【待填】 | 【命令输出】 |
-| L13 | Web EF 包 | 无 | 【待运行】 | 【待填】 | 【命令输出】 |
-| L14 | Web EF using | 无 | 【待运行】 | 【待填】 | 【搜索结果】 |
-| L15 | Web 直接引用 Domain | 建议无 | 【待运行】 | 【待填】 | 【命令输出】 |
-| L16 | Participant 表 | 无 | 【D2/D3 数据库验证】 | 【待填】 | `sys.tables` 查询 |
+| L1 | Domain 项目引用 | 无 | 无 | PASS | `SM.Domain.csproj` |
+| L2 | Domain 包/框架引用 | 无 | 无 | PASS | `SM.Domain.csproj` |
+| L3 | Domain 禁止 using | 无 | 未发现 | PASS | 源码搜索 |
+| L4 | Application 项目引用 | 只有 Domain | 仅 `SM.Domain` | PASS | `SM.Application.csproj` |
+| L5 | Application EF 包 | 无 | 无 | PASS | `SM.Application.csproj` |
+| L6 | Application EF using | 无 | 未发现 | PASS | 源码搜索 |
+| L7 | Application MVC/Identity | 建议无 | 未发现 | PASS | 源码搜索 |
+| L8 | Infrastructure 项目引用 | Domain；不含 Application/Web | `SM.Domain` | PASS | `SM.Infrastructure.csproj` |
+| L9 | Infrastructure EF 包 | 有 | SqlServer / Design / InMemory | PASS | `SM.Infrastructure.csproj` |
+| L10 | Infrastructure Identity EF 包 | 有 | 有 | PASS | `SM.Infrastructure.csproj` |
+| L11 | Infrastructure FrameworkReference | 视实现 | 有 `Microsoft.AspNetCore.App` | PASS | `SM.Infrastructure.csproj` |
+| L12 | Web 项目引用 | Application + Infrastructure | `SM.Application`、`SM.Infrastructure` | PASS | `SM.Web.csproj` |
+| L13 | Web EF 包 | 无 | 无 | PASS | `SM.Web.csproj` |
+| L14 | Web EF using | 无 | 未发现 | PASS | 源码搜索 |
+| L15 | Web 直接引用 Domain | 建议无 | 无直接引用 | PASS | `SM.Web.csproj` |
+| L16 | Participant 表 | 无 | 无（`sys.tables` 已查） | PASS | SQL Server 表清单 |
 
 ## 6. 如果检查失败
 
@@ -124,12 +124,16 @@ powershell -ExecutionPolicy Bypass -File tools/check-layers.ps1 -SolutionRoot .
 
 > 修复后重新运行脚本，把新结果更新到上表；不要只改文档不改代码。
 
-## 7. 结论（D2 待填）
+## 7. 结论
 
 - 检查人：卢柳妍
-- 检查日期：【待填】
-- 项目骨架 commit：【待填】
-- 结论：☐ 全部通过 ☐ 有警告 ☐ 有失败（见问题清单）
-- 问题清单/修复记录：【待填】
+- 检查日期：2026-12-29（D2 代码基线；D2 收尾复核 2026-12-30）
+- 项目骨架 commit：`a61b695`（Domain）、`01cc370`（Application/Infrastructure/Web）、`63657b6`（D2 文档）；合并 `cb0efae`
+- 结论：**全部通过**（PASS 15 / WARN 0 / FAIL 0）
+- 问题清单/修复记录：
+  - 初版 Infrastructure 反向引用 Application 的 `IClock`/`IUserDirectory`；已将 `IClock`、`IUserDirectory`、`UserInfo` 移到 Domain，Infrastructure 只引用 Domain。
+  - InMemory 预览时事务警告；已在 InMemory 选项显式配置，正式 SQL Server 事务不变。
+  - Web 启动时的事件日志权限问题；改为控制台日志，不影响业务代码。
+- 说明：本表是自动检查；权限、并发、迁移和页面行为需按测试计划和执行记录另外验证。
 
 **签名**：卢柳妍

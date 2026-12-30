@@ -124,7 +124,16 @@ AI 可以快速给出文档框架和清单，但业务口径（尤其是 R4 期�
 - 迁移：`dotnet ef database update` 成功，表清单无 `Participant`；见 `docs/design/database.md`。
 - 分层：`docs/design/layer-check-report.md`，PASS 15/0/0。
 - 测试：`tests/SM.Domain.Tests`、`tests/SM.Application.Tests` 编译通过；控制台冒烟 `ALL PASS`。
-- Git 提交：`a61b695`（Domain/R1—R5/领域测试）、`01cc370`（Application/Infrastructure/Web/Admin）、`63657b6`（D2 文档）。
+- Git 提交：`a61b695`（Domain/R1—R5/领域测试）、`01cc370`（Application/Infrastructure/Web/Admin）、`63657b6`（D2 文档）、`0f71397`（工作日志）、`cb0efae`（合并 D2 基线到 dev）。
+
+### D2 收尾（2026-12-30）
+
+- 完成 D2 卢柳妍负责部分：Identity（注册/登录/退出/角色/账号种子）、Admin（Dashboard/场地/预约审批/强制取消/审计）、`Program.cs` 认证授权、权限策略和路由。
+- 完成 D2 文档补实：Identity 方案、Admin 骨架、权限路由、数据库/JSON 映射、测试计划/用例、分层检查表（已填实际结果）、D2 站会/看板/工作日志。
+- 复核结果：`dotnet build VenueBooking.slnx` 0 warning/0 error；`check-layers.ps1` PASS 15/0/0；初始迁移已应用；SQL Server `sys.tables` 无 Participant 表；InMemory 页面冒烟验证登录、角色拦截、管理员访问、预约创建/审批/取消。
+- D2 收尾修正：`/Account/AccessDenied` 改为返回 403（避免越权拦截用 200 页面伪装成功）；复测未登录/普通用户/管理员三条路径。
+- D2 卢柳妍部分结论：**已完成**。
+- 仍待组员完成：高鑫杰/周子然/叶娴雅的 D2 代码 commit、D2 个人 AI 记录、周子然的 SQL Server 项目内验证、`dotnet test` 实际执行、`feature/web-ui` 集成。
 
 ### 反思
 
