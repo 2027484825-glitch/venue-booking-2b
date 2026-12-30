@@ -7,7 +7,7 @@
       const url = new URL(a.href);
       for (const key of keys) {
         if (params.has(key)) url.searchParams.set(key,params.get(key));
-        else url.searchParams.delete(key);
+        else if (list) url.searchParams.delete(key);
       }
       a.href = url.href;
     });
@@ -43,7 +43,7 @@
         const first = slots[0];
         card.classList.toggle('unavailable',!first);
         card.querySelector('.next-time').textContent = first
-          ? `最早 ${String(first.hour).padStart(2,'0')}:00 · 余 ${first.left} 人`
+          ? `最早 ${first.time} · 余 ${first.left} 人`
           : size>1 ? `暂无 ${size} 人场次` : '当天暂无可约时段';
         card.querySelector('.slot-count').textContent = first ? `共 ${slots.length} 个时段可约` : '可查看其他日期';
         card.querySelector('.availability a span').textContent = first ? '选择时段' : '查看详情';
@@ -99,6 +99,31 @@
     reset.href = target.href;
   }
 
+  const scopes = document.querySelectorAll('[data-scope]');
+  for (const tab of scopes) tab.onclick = () => {
+    scopes.forEach(el => el.setAttribute('aria-pressed', el === tab));
+    const bookings = [...document.querySelectorAll('.booking')];
+    bookings.forEach(el => el.hidden = tab.dataset.scope !== 'all' && el.dataset.role !== tab.dataset.scope);
+    byId('empty-scope').hidden = bookings.some(el => !el.hidden);
+  };
+  for (const post of document.querySelectorAll('.court-app form[method=post]')) {
+    const button = post.querySelector('button[type=submit]');
+    const label = button.innerHTML;
+    post.addEventListener('submit', e => {
+      if (e.defaultPrevented) return;
+      if (post.ariaBusy === 'true') return e.preventDefault();
+      post.ariaBusy = 'true';
+      button.disabled = true;
+      button.textContent = '正在提交…';
+    });
+    window.addEventListener('pageshow', e => {
+      if (e.persisted) {
+        post.removeAttribute('aria-busy');
+        button.disabled = false;
+        button.innerHTML = label;
+      }
+    });
+  }
   const form = byId('court-form');
   if (!form) return;
   const rows = byId('rows'), add = byId('add'), max = Number(form.dataset.max);
@@ -106,11 +131,9 @@
   function validate(changed = true) {
     if (changed) {
       byId('errors').hidden = true;
-      byId('checked')?.remove();
-      byId('form-note').hidden = true;
     }
     const taken = new Set();
-    const controls = [...rows.querySelectorAll('select')];
+    const controls = [...rows.querySelectorAll('input')];
     controls.forEach((control,i) => {
       const row = control.closest('.person');
       control.id = `member-${i}`;
@@ -121,60 +144,32 @@
       const error = row.querySelector('.row-error');
       error.id = `error-${i}`;
       control.setAttribute('aria-describedby', error.id);
-      error.textContent = !control.value ? (control.dataset.touched ? '请选择一位队友' : '') : taken.has(control.value) ? '这位队友已在名单中' : '';
+      const value = control.value.trim().toLowerCase();
+      error.textContent = !value ? (control.dataset.touched ? '请输入队友的用户名或邮箱' : '')
+        : value === form.dataset.owner.toLowerCase() ? '发起人已在名单中'
+        : taken.has(value) ? '这位队友已在名单中' : '';
       control.setCustomValidity(error.textContent);
       control.setAttribute('aria-invalid', Boolean(error.textContent));
-      if (control.value) taken.add(control.value);
+      if (value && !error.textContent) taken.add(value);
     });
     const count = controls.length + 1;
-    byId('count').textContent = `已选 ${taken.size+1} / ${max} 人`;
+    byId('count').textContent = `已填 ${taken.size+1} / ${max} 人`;
     byId('solo').hidden = controls.length !== 0;
     byId('party-total').textContent = `${taken.size+1} 人` + (taken.size<controls.length ? `（待补 ${controls.length-taken.size}）` : '');
     byId('capacity-tip').textContent = count > max ? '人数超出名额，请移除队友。' : count === max ? '已达到当前名额上限。' : `还可以添加 ${max-count} 位队友。`;
     add.disabled = count >= max;
-    submit.disabled = count > max;
+    submit.disabled = count > max || form.dataset.closed === 'true';
   }
   add.onclick = () => {
     rows.append(byId('person').content.cloneNode(true));
-    validate(); rows.lastElementChild.querySelector('select').focus();
+    validate(); rows.lastElementChild.querySelector('input').focus();
   };
-  rows.onchange = e => { e.target.dataset.touched = '1'; validate(); };
+  rows.oninput = e => { e.target.dataset.touched = '1'; validate(); };
   rows.addEventListener('invalid',e=>{e.target.dataset.touched='1';validate(false);},true);
   rows.onclick = e => {
     const button = e.target.closest('button');
     if (button) { button.closest('.person').remove(); validate(); add.focus(); }
   };
-  form.onsubmit = async e => {
-    e.preventDefault();
-    if (form.ariaBusy === 'true') return;
-    form.setAttribute('aria-busy','true');
-    const body = new FormData(form);
-    const saved = submit.innerHTML;
-    form.querySelectorAll('button, select').forEach(el => el.disabled = true);
-    submit.textContent = '正在核对…';
-    try {
-      const res = await fetch(form.action, {method:'POST', body, signal:AbortSignal.timeout(12000)});
-      if (!res.ok) throw Error();
-      const parsed = new DOMParser().parseFromString(await res.text(), 'text/html');
-      const status = parsed.querySelector('#checked, .validation-summary-errors, .detail > section > .warning');
-      if (!status) throw Error();
-      validate();
-      const note = byId('form-note');
-      note.textContent = status.textContent.trim();
-      note.classList.toggle('valid-note',status.id === 'checked');
-      note.hidden = false;
-    } catch {
-      validate();
-      const note = byId('form-note');
-      note.classList.remove('valid-note');
-      note.textContent = '未能核对申请。名单已保留，请检查网络后重试。';
-      note.hidden = false;
-    } finally {
-      form.removeAttribute('aria-busy');
-      form.querySelectorAll('button, select').forEach(el => el.disabled = false);
-      submit.innerHTML = saved;
-      validate(false);
-    }
-  };
+  window.addEventListener('pageshow', () => validate(false));
   validate(false);
 })();

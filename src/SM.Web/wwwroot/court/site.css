@@ -122,6 +122,46 @@ body:has(.court-app){background:#f6f8fc}
 .court-app .warning ul{margin-bottom:0}
 .court-app #add{margin:16px 0 9px}.court-app #court-form .primary{width:100%;margin:26px 0 10px;min-height:47px}
 .court-app .btn.primary:hover{background:#0043ce}
+.campus-nav{background:#1048b6;min-height:72px;padding:12px 0}
+.campus-nav .container,.campus-content,.campus-footer .container{max-width:1176px}
+.campus-nav .navbar-brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:23px;margin-right:50px}
+.campus-nav .navbar-brand small{font-size:14px;border-left:1px solid #fff6;padding-left:12px;font-weight:500}
+.campus-nav .navbar-nav{gap:12px}
+.campus-nav .navbar-nav .nav-link{color:#ebf2ff;font-weight:500;text-decoration:none;overflow-wrap:anywhere}
+.campus-nav .nav-link:is([aria-current],:hover){color:white;background:#ffffff20;border-radius:6px}
+.campus-nav .navbar-nav .nav-link[aria-current]{font-weight:700}
+body.campus{display:flex;flex-direction:column;min-height:100vh;margin:0;background:#f5f8fd;color:#162943}
+.campus-content{flex:1;padding-top:28px}
+.campus-footer{margin-top:32px;padding:20px 0;font-size:13px}
+.campus-content .court-app{padding-top:0;padding-bottom:0;overflow-wrap:anywhere}
+.campus-content .court-app .btn-close{background:transparent var(--bs-btn-close-bg,none) center/1em auto no-repeat}
+.campus[data-page=Account] .campus-content{max-width:496px;padding:44px 24px}
+.campus[data-page=Account] .row>div{width:100%}
+.campus[data-page=Account] .form-control{min-height:46px}
+.court-app #court-form{background:white;padding:26px;border-radius:8px;border:1px solid var(--line)}
+.court-app .booking{display:grid;grid-template-columns:172px minmax(0,1fr) auto;gap:24px;align-items:center;background:white;padding:20px;border:1px solid var(--line);border-radius:8px;margin-bottom:14px}
+.court-app .booking img{width:100%;height:100px;object-fit:cover;border-radius:5px}
+.booking .state{display:inline-block;font-size:13px;vertical-align:middle;margin-left:8px;padding:4px 9px;background:#eff2f7;color:#506079;border-radius:4px}
+.booking .PendingReview{background:#fff3d9;color:#854607}.booking .Approved{background:#dff6eb;color:#056044}
+.court-app .booking p{margin-top:7px}.court-app .booking .actions{flex-wrap:wrap}
+.cancel{position:relative;width:fit-content;display:inline-block}
+.cancel summary{padding:10px;color:#ab3025;font-weight:600;list-style:none}
+.cancel form{background:white;max-width:330px;border:1px solid var(--line);border-radius:6px;padding:16px}
+.cancel[open] summary{color:var(--grey)}.cancel[open] summary:after{content:' · 收起'}
+.court-app .cancel p{margin:8px 0 12px;color:var(--grey);font-size:14px}
+.court-app .btn.danger{background:#b13427;color:white;border-color:#b13427}
+.court-app .sports{flex-wrap:wrap}
+@media(max-width:990px){
+  .campus-nav .navbar-nav{gap:0}.campus-nav .nav-link{padding:9px}
+  .court-app .booking{grid-template-columns:1fr;gap:12px}.court-app .booking img{display:none}
+}
+@media(max-width:710px){
+  .campus-content{padding:18px 15px}.campus-nav{min-height:58px;padding:6px 0}
+  .campus-nav .navbar-brand{margin-right:8px}.court-app #court-form{padding:16px}
+  .court-app .booking{padding:14px}.court-app .booking .actions{gap:6px}
+  .court-app .owner span:last-child{white-space:nowrap}
+  .court-app .slot{font-size:14px}.court-app .slot span{font-size:13px}
+}
 @media (prefers-reduced-motion:no-preference){
   .court-app .art img{transition:transform .25s ease}.court-app .art:hover img{transform:scale(1.035)}
 }

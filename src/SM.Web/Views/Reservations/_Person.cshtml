@@ -1,0 +1,8 @@
+@model ValueTuple<int,string?>
+<div class="person">
+    <label for="member-@Model.Item1">队友 @(Model.Item1 + 1)</label>
+    <input id="member-@Model.Item1" class="form-control" type="text" name="People" value="@Model.Item2"
+           autocomplete="off" required maxlength="256" placeholder="用户名或邮箱" />
+    <button type="button" title="移除队友" aria-label="移除队友">@Icon("Trash2")</button>
+    <span class="row-error" aria-live="polite"></span>
+</div>

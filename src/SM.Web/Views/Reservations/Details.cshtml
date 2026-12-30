@@ -7,10 +7,10 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">预约 #@reservation.Id</h1>
-    <a class="btn btn-outline-secondary" asp-action="My">返回我的预约</a>
+    <a class="btn outline" asp-action="My">返回我的预约</a>
 </div>
 
-<div class="card mb-3">
+<div class="card mb-3 mt-3">
     <div class="card-body">
         <div class="row g-3">
             <div class="col-md-6">
@@ -60,7 +60,7 @@
 </div>
 
 <h2 class="h5">参与者名单</h2>
-<table class="table table-sm align-middle">
+<div class="table-responsive"><table class="table table-sm align-middle">
     <thead>
         <tr>
             <th>显示名</th>
@@ -86,50 +86,47 @@
                     }
                 </td>
                 <td class="text-end">
-                    @if (isOwner && reservation.IsActive && !participant.IsInitiator)
+                    @if (isOwner && reservation.IsActive && reservation.StartTime > DateTime.Now && !participant.IsInitiator)
                     {
                         <form asp-action="RemoveParticipant" asp-route-id="@reservation.Id" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="participantUserId" value="@participant.UserId" />
-                            <button type="submit" class="btn btn-sm btn-outline-danger">移除</button>
+                            <button type="submit" class="btn danger">移除</button>
                         </form>
                     }
                 </td>
             </tr>
         }
     </tbody>
-</table>
+</table></div>
 
-@if (isOwner && reservation.IsActive)
+@if (isOwner && reservation.IsActive && reservation.StartTime > DateTime.Now)
 {
-    <div class="card mb-3">
+    <div class="card mb-3 mt-3">
         <div class="card-body">
             <h2 class="h5">添加参与者</h2>
             <form asp-action="AddParticipant" asp-route-id="@reservation.Id" method="post" class="row g-2 align-items-end">
                 @Html.AntiForgeryToken()
                 <div class="col-md-6">
                     <label for="userInput" class="form-label">用户名或邮箱</label>
-                    <input id="userInput" name="userInput" class="form-control" placeholder="例如 user2@campus.local" />
+                    <input id="userInput" name="userInput" class="form-control" placeholder="队友的用户名或邮箱" required maxlength="256" />
                 </div>
                 <div class="col-auto">
-                    <button type="submit" class="btn btn-primary">添加</button>
+                    <button type="submit" class="btn primary">添加</button>
                 </div>
             </form>
         </div>
     </div>
 }
 
-@if (isOwner && reservation.IsActive)
+@if (isOwner && reservation.IsActive && reservation.StartTime > DateTime.Now)
 {
-    <form asp-action="Cancel" asp-route-id="@reservation.Id" method="post" class="d-inline">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-danger">取消预约</button>
-    </form>
+    <partial name="_Cancel" model="reservation" />
 }
 
-@if (isOwner && reservation.Status == ReservationStatus.Approved)
+@if (isOwner && reservation.Status == ReservationStatus.Approved && reservation.StartTime > DateTime.Now)
 {
-    <a class="btn btn-outline-primary"
+    <a class="btn primary"
        asp-area="" asp-controller="Swaps" asp-action="Create"
        asp-route-sourceReservationId="@reservation.Id">发起跨场地调换</a>
 }

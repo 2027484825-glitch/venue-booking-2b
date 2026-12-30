@@ -5,7 +5,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">我的预约</h1>
-    <a class="btn btn-outline-primary" asp-area="" asp-controller="Venues" asp-action="Index">去预约</a>
+    <a class="btn primary" asp-area="" asp-controller="Venues" asp-action="Index">预约场地</a>
 </div>
 
 @if (Model.Restriction is not null && (Model.Restriction.IsBanned || Model.Restriction.ViolationCount > 0))
@@ -25,75 +25,38 @@
 
 @if (Model.Reservations.Count == 0)
 {
-    <div class="alert alert-info">还没有预约记录。</div>
+    <div class="alert alert-info">还没有预约记录。选择场地和时段，提交后即可在这里查看审核结果。</div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>编号</th>
-                    <th>场地</th>
-                    <th>时段</th>
-                    <th>状态</th>
-                    <th>参与者</th>
-                    <th>操作</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var reservation in Model.Reservations)
-                {
-                    <tr>
-                        <td>@reservation.Id</td>
-                        <td>
-                            @reservation.VenueName
-                            <div class="text-muted small">@reservation.VenueType · @reservation.VenueLocation</div>
-                        </td>
-                        <td>@reservation.StartTime.ToString("yyyy-MM-dd HH:mm") — @reservation.EndTime.ToString("HH:mm")</td>
-                        <td>
-                            @switch (reservation.Status)
-                            {
-                                case ReservationStatus.PendingReview:
-                                    <span class="badge bg-warning text-dark">待审核</span>
-                                    break;
-                                case ReservationStatus.Approved:
-                                    <span class="badge bg-success">已通过</span>
-                                    break;
-                                case ReservationStatus.Rejected:
-                                    <span class="badge bg-danger">已拒绝</span>
-                                    break;
-                                case ReservationStatus.Completed:
-                                    <span class="badge bg-secondary">已完成</span>
-                                    break;
-                                case ReservationStatus.Cancelled:
-                                    <span class="badge bg-dark">已取消</span>
-                                    break;
-                            }
-                        </td>
-                        <td>
-                            @string.Join("、", reservation.Participants.Select(p => p.DisplayName))
-                            <div class="text-muted small">@reservation.ParticipantCount 人</div>
-                        </td>
-                        <td>
-                            <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@reservation.Id">详情</a>
-                            @if (reservation.IsActive && reservation.RequesterId == Model.CurrentUserId)
-                            {
-                                <form asp-action="Cancel" asp-route-id="@reservation.Id" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">取消</button>
-                                </form>
-                            }
-                            @if (reservation.Status == ReservationStatus.Approved && reservation.RequesterId == Model.CurrentUserId)
-                            {
-                                <a class="btn btn-sm btn-outline-primary"
-                                   asp-area="" asp-controller="Swaps" asp-action="Create"
-                                   asp-route-sourceReservationId="@reservation.Id">发起调换</a>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <div class="sports mb-3" role="group" aria-label="预约范围">
+        <button type="button" data-scope="all" aria-pressed="true">全部 @Model.Reservations.Count</button>
+        <button type="button" data-scope="owner" aria-pressed="false">我发起的</button>
+        <button type="button" data-scope="guest" aria-pressed="false">我参与的</button>
     </div>
+    <p id="empty-scope" hidden role="status">该分类还没有预约。</p>
+    @foreach (var item in Model.Reservations)
+    {
+        var owner = item.RequesterId == Model.CurrentUserId;
+        var status = item.Status switch {
+            ReservationStatus.PendingReview => "待审核", ReservationStatus.Approved => "已通过",
+            ReservationStatus.Completed => "已完成", ReservationStatus.Rejected => "已拒绝",
+            ReservationStatus.Cancelled => "已取消", _ => "状态待更新"
+        };
+        <article class="booking" data-id="@item.Id" data-role="@(owner ? "owner" : "guest")">
+            <img src="~/court/@(CourtDay.ImageFor(item.VenueType,item.VenueSlotId)).webp" alt="" />
+            <div>
+                <h2>@item.VenueName <span class="state @item.Status">@status</span></h2>
+                <p>@item.StartTime.ToString("yyyy-MM-dd　HH:mm") – @item.EndTime.ToString("HH:mm") · @item.VenueLocation</p>
+                <p class="muted">#@item.Id · @(owner ? "我发起的" : "我参与的") · @item.ParticipantCount 人 · @string.Join("、",item.Participants.Select(p=>p.DisplayName))</p>
+            </div>
+            <div class="actions">
+                <a class="btn outline" asp-action="Details" asp-route-id="@item.Id">查看详情</a>
+                @if (owner && item.IsActive && item.StartTime > DateTime.Now)
+                {
+                    <partial name="_Cancel" model="item" />
+                }
+            </div>
+        </article>
+    }
 }
