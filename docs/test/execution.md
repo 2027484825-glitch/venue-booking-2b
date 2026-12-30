@@ -104,7 +104,6 @@ SELECT name FROM sys.tables ORDER BY name;
 
 ## 7. 待补
 
-- D2 未召开原拟腾讯会议，见[工作汇总](../standup.md)，由组长核对后续安排。
 - 50 并发压测证据（D5）；
 - D6 交叉验收缺陷报告；
 - D7 空库迁移/局域网访问/README 10 分钟验证。
