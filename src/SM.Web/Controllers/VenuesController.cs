@@ -16,9 +16,9 @@ public sealed class VenuesController(IVenueService venues, IReservationService r
     public async Task<IActionResult> Index(DateOnly? date, CancellationToken token)
     {
         var day = date ?? Today;
-        if (!ModelState.IsValid || day < Today || day > Today.AddDays(6))
+        if (!ModelState.IsValid || day < Today)
         {
-            TempData["Error"] = "请选择未来七天内的日期（含今天）。";
+            TempData["Error"] = "预约日期不能早于今天，请重新选择。";
             return RedirectToAction(nameof(Index));
         }
         var result = await venues.ListAsync(false, token);
@@ -38,9 +38,9 @@ public sealed class VenuesController(IVenueService venues, IReservationService r
     public async Task<IActionResult> Details(int id, DateOnly? date, CancellationToken token, int size = 1)
     {
         var day = date ?? Today;
-        if (!ModelState.IsValid || size < 1 || day < Today || day > Today.AddDays(6))
+        if (!ModelState.IsValid || size < 1 || day < Today)
         {
-            TempData["Error"] = "日期或同行人数无效，请重新选择。";
+            TempData["Error"] = day < Today ? "预约日期不能早于今天，请重新选择。" : "同行人数无效，请重新选择。";
             return RedirectToAction(nameof(Index));
         }
         var venue = await venues.GetAsync(id, token);

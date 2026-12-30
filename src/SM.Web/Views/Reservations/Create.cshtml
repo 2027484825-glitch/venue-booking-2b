@@ -20,8 +20,9 @@
         <input type="hidden" asp-for="VenueSlotId" />
         <h1>确认预约</h1>
         <div class="between owner"><span>@Icon("UserRound") @User.Identity?.Name</span><span>发起人 · 已计入</span></div>
-        <div class="between"><h2>拼场名单</h2><span id="count" aria-live="polite"></span></div>
-        <p class="muted" id="solo" hidden="@(Model.People.Count>0)">当前为单人预约。</p>
+        <div class="between"><h2>预约成员</h2><span id="count" aria-live="polite"></span></div>
+        <p class="muted" id="solo" hidden="@(Model.People.Count>0)">当前为单人预约，发起人已自动计入。</p>
+        <p class="muted participant-help">填写已注册成员的用户名或邮箱。匹配成功后会显示成员信息；发起人已自动计入，不要重复填写自己。</p>
         <div id="rows">
             @for (var i = 0; i < Model.People.Count; i++)
             {
@@ -29,7 +30,7 @@
             }
         </div>
         <template id="person"><partial name="_Person" model="@((-1,string.Empty))" /></template>
-        <button type="button" class="btn outline" id="add">@Icon("Plus") 添加队友</button>
+        <button type="button" class="btn outline" id="add">@Icon("Plus") 添加预约成员</button>
         <p id="capacity-tip" class="muted"></p>
         <div id="errors" class="warning" asp-validation-summary="All" role="alert"></div>
         <p class="policy-line">提交时核验账号和余量。提交成功后占用名额，等待管理员审核。被拒绝或取消后释放名额。</p>

@@ -124,6 +124,62 @@
       }
     });
   }
+
+  function bindParticipantInput(input) {
+    if (input.dataset.lookupBound === 'true') return;
+    input.dataset.lookupBound = 'true';
+    const preview = input.closest('.person, form')?.querySelector('[data-participant-preview]');
+    const lookupUrl = input.dataset.lookupUrl;
+    if (!preview || !lookupUrl) return;
+    let request = 0;
+    const show = (message, kind = '') => {
+      preview.textContent = message;
+      preview.className = `person-preview ${kind}`.trim();
+      preview.hidden = !message;
+    };
+    const lookup = async () => {
+      const value = input.value.trim();
+      input.dataset.lookup = value ? 'pending' : '';
+      show('');
+      if (!value) return;
+      const current = ++request;
+      try {
+        const url = new URL(lookupUrl, location.origin);
+        url.searchParams.set('input', value);
+        const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        if (current !== request) return;
+        if (!response.ok) {
+          const body = await response.json().catch(() => ({}));
+          input.dataset.lookup = 'invalid';
+          show(body.message || '未找到已注册成员，请检查用户名或邮箱。', 'is-invalid');
+          if (byId('court-form')) validate(false);
+          return;
+        }
+        const member = await response.json();
+        input.dataset.lookup = 'valid';
+        show(`已匹配：${member.displayName}（${member.userName}）`, 'is-valid');
+        if (byId('court-form')) validate(false);
+      } catch {
+        if (current !== request) return;
+        input.dataset.lookup = 'unknown';
+        show('暂时无法查询成员信息，提交时仍会由服务器复核。', 'is-warning');
+        if (byId('court-form')) validate(false);
+      }
+    };
+    input.addEventListener('blur', lookup);
+    input.addEventListener('input', () => {
+      input.dataset.lookup = '';
+      show('');
+      if (byId('court-form')) validate(false);
+    });
+  }
+  document.querySelectorAll('[data-participant-input]').forEach(bindParticipantInput);
+
+  for (const picker of document.querySelectorAll('[data-date-picker]')) {
+    const input = picker.querySelector('input[type=date]');
+    if (input) input.addEventListener('change', () => picker.requestSubmit());
+  }
+
   const form = byId('court-form');
   if (!form) return;
   const rows = byId('rows'), add = byId('add'), max = Number(form.dataset.max);
@@ -139,15 +195,17 @@
       control.id = `member-${i}`;
       const label = row.querySelector('label');
       label.htmlFor = control.id;
-      label.textContent = `队友 ${i+1}`;
-      row.querySelector('button').setAttribute('aria-label', `移除队友 ${i+1}`);
+      label.textContent = `参与成员 ${i+1}`;
+      row.querySelector('button').setAttribute('aria-label', `移除参与成员 ${i+1}`);
       const error = row.querySelector('.row-error');
       error.id = `error-${i}`;
       control.setAttribute('aria-describedby', error.id);
       const value = control.value.trim().toLowerCase();
-      error.textContent = !value ? (control.dataset.touched ? '请输入队友的用户名或邮箱' : '')
-        : value === form.dataset.owner.toLowerCase() ? '发起人已在名单中'
-        : taken.has(value) ? '这位队友已在名单中' : '';
+      const owner = (form.dataset.owner || '').toLowerCase();
+      error.textContent = !value ? (control.dataset.touched ? '请输入已注册成员的用户名或邮箱' : '')
+        : value === owner ? '发起人已在名单中'
+        : taken.has(value) ? '这位参与成员已在名单中'
+        : control.dataset.lookup === 'invalid' ? '请填写能匹配到注册账号的用户名或邮箱' : '';
       control.setCustomValidity(error.textContent);
       control.setAttribute('aria-invalid', Boolean(error.textContent));
       if (value && !error.textContent) taken.add(value);
@@ -156,13 +214,15 @@
     byId('count').textContent = `已填 ${taken.size+1} / ${max} 人`;
     byId('solo').hidden = controls.length !== 0;
     byId('party-total').textContent = `${taken.size+1} 人` + (taken.size<controls.length ? `（待补 ${controls.length-taken.size}）` : '');
-    byId('capacity-tip').textContent = count > max ? '人数超出名额，请移除队友。' : count === max ? '已达到当前名额上限。' : `还可以添加 ${max-count} 位队友。`;
+    byId('capacity-tip').textContent = count > max ? '人数超出名额，请移除参与成员。' : count === max ? '已达到当前名额上限。' : `还可以添加 ${max-count} 位参与成员。`;
     add.disabled = count >= max;
     submit.disabled = count > max || form.dataset.closed === 'true';
   }
   add.onclick = () => {
     rows.append(byId('person').content.cloneNode(true));
-    validate(); rows.lastElementChild.querySelector('input').focus();
+    const input = rows.lastElementChild.querySelector('input');
+    bindParticipantInput(input);
+    validate(); input.focus();
   };
   rows.oninput = e => { e.target.dataset.touched = '1'; validate(); };
   rows.addEventListener('invalid',e=>{e.target.dataset.touched='1';validate(false);},true);

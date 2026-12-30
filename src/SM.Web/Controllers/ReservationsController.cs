@@ -74,9 +74,9 @@ public sealed class ReservationsController : Controller
         if (slot.IsStarted || inputs.Length + 1 > slot.Remaining)
             ModelState.AddModelError("", slot.IsStarted ? "时段已开场，请重新选时。" : $"需要 {inputs.Length + 1} 人，当前仅余 {slot.Remaining} 人，请调整名单或重新选时。");
         if (inputs.Any(p => p.Length is 0 or > 256))
-            ModelState.AddModelError("", "每行需填写一名队友的用户名或邮箱，最多 256 个字符。");
+            ModelState.AddModelError("", "每行需填写一名参与成员的用户名或邮箱，最多 256 个字符。");
         if (inputs.Distinct(StringComparer.OrdinalIgnoreCase).Count() != inputs.Length)
-            ModelState.AddModelError("", "同一位队友不能重复添加。");
+            ModelState.AddModelError("", "同一位参与成员不能重复添加。");
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -99,6 +99,29 @@ public sealed class ReservationsController : Controller
 
         ModelState.AddModelError(string.Empty, result.Error ?? "预约提交失败。");
         return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ParticipantInfo(string? input, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return BadRequest(new { message = "请输入用户名或邮箱。" });
+        }
+
+        var user = await _users.FindByUserNameOrEmailAsync(input.Trim(), token);
+        if (user is null)
+        {
+            return NotFound(new { message = "未找到已注册成员，请检查用户名或邮箱。" });
+        }
+
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.Equals(user.Id, currentUserId, StringComparison.Ordinal))
+        {
+            return Conflict(new { message = "发起人已自动计入名单，无需再次添加。" });
+        }
+
+        return Json(new { displayName = user.DisplayName, userName = user.UserName });
     }
 
     [HttpGet]

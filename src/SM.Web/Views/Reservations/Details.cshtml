@@ -104,12 +104,15 @@
 {
     <div class="card mb-3 mt-3">
         <div class="card-body">
-            <h2 class="h5">添加参与者</h2>
+                    <h2 class="h5">添加预约成员</h2>
+                    <p class="text-muted small">输入已注册成员的用户名或邮箱，系统会在提交前显示匹配到的成员信息。</p>
             <form asp-action="AddParticipant" asp-route-id="@reservation.Id" method="post" class="row g-2 align-items-end">
                 @Html.AntiForgeryToken()
                 <div class="col-md-6">
                     <label for="userInput" class="form-label">用户名或邮箱</label>
-                    <input id="userInput" name="userInput" class="form-control" placeholder="队友的用户名或邮箱" required maxlength="256" />
+                    <input id="userInput" name="userInput" class="form-control" placeholder="已注册用户名或邮箱" required maxlength="256"
+                           data-participant-input data-lookup-url="@Url.Action("ParticipantInfo", "Reservations")" />
+                    <span class="person-preview" data-participant-preview aria-live="polite"></span>
                 </div>
                 <div class="col-auto">
                     <button type="submit" class="btn primary">添加</button>

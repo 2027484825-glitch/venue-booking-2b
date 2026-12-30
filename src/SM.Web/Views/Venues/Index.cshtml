@@ -35,7 +35,7 @@
     </div>
     @if (!Model.Courts.Any(c => c.Open.Any()))
     {
-        <p class="alert alert-info">@(Model.Courts.Count == 0 ? "还没有开放的场地。" : "当天已无可约时段，请切换日期。")</p>
+        <p class="alert alert-info">@(Model.Courts.Count == 0 ? "还没有开放的场地。" : "当天没有已发布的可约时段，请选择其他日期。")</p>
     }
     <div class="venues">
         @foreach(var card in Model.Courts){
