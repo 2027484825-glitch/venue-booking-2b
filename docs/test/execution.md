@@ -102,8 +102,27 @@ SELECT name FROM sys.tables ORDER BY name;
 - D2 收尾修正：`/Account/AccessDenied` 现在返回 403，不再用 200 页面伪装成功；已重新验证未登录/普通用户/管理员三条路径。
 - 组员复核和集成已完成：PR #3/#4/#2 已合并；D2 合并后由周子然在 `93e9101` 复验 43/43、SQL 复验和构建，见第 5 节。
 
-## 7. 待补
+## 7. D3 身份与权限验收（卢柳妍）
 
+> 测试日期：2026-12-30（D3 提前准备；D3 计划日 2026-12-31）
+> 环境：Development + `Database__UseInMemory=true` + 种子账号；使用 curl/cookie 会话真实提交表单。
+
+| D3 验收场景 | 实际结果 |
+|-------------|----------|
+| 注册新用户 `d3user`（表单额外带 `Role=Admin`） | 200 回到首页并自动登录；随后用该用户访问 `/Admin` 为 403，角色未被提升 |
+| 新用户 `GET /Reservations/My` | 200 |
+| 新用户 `GET /Admin` | 302 → `/Account/AccessDenied` → **403** |
+| 未登录 `GET /Admin` | 302 → `/Account/Login?ReturnUrl=%2FAdmin` |
+| 新用户退出（POST `/Account/Logout`） | 200 回首页；再访问 `/Reservations/My` 跳到登录页 |
+| 管理员登录后 `/Admin/Venues`、`/Admin/Reservations` | 均为 200（D3 场地管理/审批列表入口可用） |
+
+**D3 结论（卢柳妍部分）**：M1 注册/登录/退出通过；角色授权、未登录/普通用户/管理员三条权限路径通过；Admin 场地管理和审批列表页面可访问。完整场地 CRUD 与审批/强制取消按 D4 MVP 验收；R1—R3 和预约→取消闭环由高鑫杰/周子然主责，尚未完成。
+
+## 8. 待补
+
+- D3 R1—R3 与预约→取消闭环（高鑫杰/周子然）；
+- D3 站会其他成员四问、D3 个人 AI 记录（全员）；
+- 管理员场地 CRUD 与审批/强制取消完整验收（D4）；
 - 50 并发压测证据（D5）；
 - D6 交叉验收缺陷报告；
 - D7 空库迁移/局域网访问/README 10 分钟验证。
