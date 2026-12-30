@@ -11,10 +11,10 @@
 | `d1-infra-review.md` | 周子然 | D1 数据库设计、JSON 映射、迁移计划、环境验证 | 已提交（feature/infra-db，dev 451fb26） |
 | `database.md` | 卢柳妍 | D2 代码基线的表/字段/索引/数据字典说明 | 已添加（D2 代码基线；周子然 D1 设计见 d1-infra-review.md） |
 | `json-mapping.md` | 卢柳妍 | D2 代码基线的 Participants JSON 映射说明 | 已添加（D2 代码基线；周子然 D1 设计见 d1-infra-review.md） |
-| `identity-plan.md` | 卢柳妍 | Identity 角色/测试账号/授权方案 | 已添加 |
-| `admin-skeleton.md` | 卢柳妍 | Admin 区域骨架、权限与后台入口 | 已添加（已实现） |
-| `permission-routes.md` | 卢柳妍 | 权限命名与路由约定 | 已添加 |
-| `layer-check.md` / `layer-check-report.md` | 卢柳妍 | 分层引用检查 | 已运行，PASS 15/0/0 |
+| `identity-plan.md` | 卢柳妍 | Identity 角色/测试账号/授权方案 | 已实现（dev） |
+| `admin-skeleton.md` | 卢柳妍 | Admin 区域骨架、权限与后台入口 | 已实现（dev） |
+| `permission-routes.md` | 卢柳妍 | 权限命名与路由约定 | 已实现（dev） |
+| `layer-check.md` / `layer-check-report.md` | 卢柳妍 | 分层引用检查 | 已运行，PASS 15/0/0；表已填实 |
 
 ## D1 汇总约定
 

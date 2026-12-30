@@ -92,7 +92,7 @@
 
 | 成员 | 昨天做了什么 | 今天做什么 | 卡在哪里 / 需要谁 | 今天用了什么 AI、有没有被带偏 |
 |------|--------------|------------|-------------------|-------------------------------|
-| 卢柳妍 | 完成 D1 文档、ER/边界表合并、仓库 main 保护 | 复核四层代码基线；完成 Identity/Admin；跑构建、迁移、层检查；合并 D2 文档 | 组员分支复核尚未完成；4 位组员已全部加入；SQL Server 环境需各人本机确认 | 用 DeepSeek 辅助生成 Domain/Application/Infrastructure/Web 基线代码与测试；修正了“Infrastructure 反向依赖 Application”的分层错误和 InMemory 事务警告；具体见 `docs/ai-log/202421054032.md` |
+| 卢柳妍 | 完成 D1 文档、ER/边界表合并、仓库 main 保护 | **已完成**：复核四层代码基线；完成 Identity/Admin；跑构建、迁移、层检查；合并 D2 文档 | 组员分支复核尚未完成；4 位组员已全部加入；SQL Server 环境需各人本机确认 | 用 DeepSeek 辅助生成 Domain/Application/Infrastructure/Web 基线代码与测试；修正了“Infrastructure 反向依赖 Application”的分层错误和 InMemory 事务警告；具体见 `docs/ai-log/202421054032.md` |
 | 高鑫杰 | 完成 ER 图与 R1—R5 边界案例，卢柳妍已复核同意 Q1—Q5 | 核对 ER 图中参与者的 JSON 映射，复核 Domain/Application 并补测 R1—R5 | Q1、Q4 暂按小组结论执行，待教师确认。与周子然联调 JSON 和并发，与叶娴雅核对页面字段 | Codex 对照 dev 的复核记录、EF 映射和迁移，发现个人日志的复核状态滞后，已同步。未将源码核对算作测试通过 |
 | 周子然 | 完成 Participants JSON 映射方案、数据字典 | 复核 DbContext/迁移/种子；在 SQL Server 上验证 JSON 查询翻译与并发；检查无 Participant 表 | SQL Server/连接串需本机确认；并发测试需测试账号 | 【待本人补充】 |
 | 叶娴雅 | 页面清单/线框图（如已提交） | 复核前台页面基线；补空/错误态、移动端和演示路径；提交 pages.md | 需要 Application DTO/文案确认；部分页面需要和卢柳妍的后台统一风格 | 【待本人补充】 |
@@ -105,7 +105,7 @@
 | D2-02 | `main` 保持保护；D2 不合并 main，发布节点再合 | 卢柳妍 |
 | D2-03 | SQL Server 为正式数据库；InMemory 仅用于本机快速预览 | 周子然/卢柳妍 |
 | D2-04 | 测试账号：admin、user1—user4；密码只走 user secrets/环境变量 | 卢柳妍 |
-| D2-05 | D2 文档：Identity/Admin/权限/数据库/测试计划/层检查 | 卢柳妍 |
+| D2-05 | D2 文档：Identity/Admin/权限/数据库/测试计划/层检查 | 卢柳妍（已完成） |
 
 ### 三、行动项
 
@@ -114,8 +114,8 @@
 | B1 | 复核 Domain/Application 基线并补测试 | 高鑫杰 | D2 | 【待填】 |
 | B2 | 复核 DbContext/迁移/种子；SQL Server 验证 | 周子然 | D2 | 【待填】 |
 | B3 | 复核前台页面并补 pages.md | 叶娴雅 | D2 | 【待填】 |
-| B4 | 补 Identity/Admin/测试计划/层检查文档 | 卢柳妍 | D2 | 【初稿】 |
-| B5 | 组员接受仓库邀请并提交各自 AI 记录 | 全员 | D2 | 【待填】 |
+| B4 | 补 Identity/Admin/测试计划/层检查文档 | 卢柳妍 | D2 | 【已完成】文档/表格已补实 |
+| B5 | 组员接受仓库邀请并提交各自 AI 记录 | 全员 | D2 | 【部分完成】4/4 已接受邀请；D2 个人 AI 记录待组员补 |
 
 ### 四、AI 复盘（第四问汇总）
 

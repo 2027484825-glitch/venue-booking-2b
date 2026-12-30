@@ -110,13 +110,13 @@
 
 | 编号 | 任务 | 交付物 | 状态 | 下一步 |
 |------|------|--------|------|--------|
-| D2-L1 | 四层解决方案与项目骨架 | `VenueBooking.slnx`、`src/*`、`tests/*` | 初稿完成 | 组员复核 |
-| D2-L2 | Identity 注册/登录/退出/角色 | `AccountController`、Identity 配置、种子 | 初稿完成 | D3 页面联调 |
-| D2-L3 | Admin 骨架与后台 | `Areas/Admin`、场地/预约管理 | 初稿完成（已实现） | D4 验收 |
-| D2-L4 | Identity/权限/Admin 设计文档 | `docs/design/identity-plan.md` 等 | 初稿完成 | 评审 |
-| D2-L5 | 测试计划与用例 | `docs/test/test-plan.md`、`test-cases.md` | 初稿完成 | D3 执行 |
-| D2-L6 | 分层引用检查 | `docs/design/layer-check-report.md`、`tools/check-layers.ps1` | 已运行：PASS 15/0/0 | 修复回归 |
-| D2-L7 | 数据库迁移/种子 | `InitialCreate`、`DbInitializer`、`IdentitySeeder` | 初稿完成 | 周子然复核/SQL Server 验证 |
+| D2-L1 | 四层解决方案与项目骨架 | `VenueBooking.slnx`、`src/*`、`tests/*` | 已完成（已合入 dev） | 组员复核 |
+| D2-L2 | Identity 注册/登录/退出/角色 | `AccountController`、Identity 配置、种子 | 已完成 | D3 页面联调/越权测试 |
+| D2-L3 | Admin 骨架与后台 | `Areas/Admin`、场地/预约管理 | 已完成（已实现） | D4 验收 |
+| D2-L4 | Identity/权限/Admin 设计文档 | `docs/design/identity-plan.md` 等 | 已完成 | 评审 |
+| D2-L5 | 测试计划与用例 | `docs/test/test-plan.md`、`test-cases.md` | 已完成 | D3 执行 |
+| D2-L6 | 分层引用检查 | `docs/design/layer-check-report.md`、`tools/check-layers.ps1` | 已完成：PASS 15/0/0 | 修复回归 |
+| D2-L7 | 数据库迁移/种子 | `InitialCreate`、`DbInitializer`、`IdentitySeeder` | 基线已完成 | 周子然复核/SQL Server 项目验证 |
 
 ### 6.2 高鑫杰
 
@@ -143,9 +143,9 @@
 
 | 验收项 | 负责人 | 状态 | 证据 |
 |--------|--------|------|------|
-| 四层解决方案可构建 | 卢柳妍 | 初稿完成 | `dotnet build VenueBooking.slnx` |
-| 数据库迁移/种子 | 周子然 | 初稿完成 | `Migrations/InitialCreate`、`sys.tables` |
-| Identity/Admin 代码 | 卢柳妍 | 初稿完成 | `AccountController`、`Areas/Admin` |
-| 测试计划/用例 | 卢柳妍 | 初稿完成 | `docs/test/` |
-| 分层检查 | 卢柳妍 | PASS 15/0/0 | `docs/design/layer-check-report.md` |
+| 四层解决方案可构建 | 卢柳妍 | 已完成 | `dotnet build VenueBooking.slnx` |
+| 数据库迁移/种子 | 卢柳妍基线 / 周子然复核 | 基线已完成；待周项目复核 | `Migrations/InitialCreate`、`sys.tables` |
+| Identity/Admin 代码 | 卢柳妍 | 已完成 | `AccountController`、`Areas/Admin` |
+| 测试计划/用例 | 卢柳妍 | 已完成 | `docs/test/` |
+| 分层检查 | 卢柳妍 | 已完成：PASS 15/0/0 | `docs/design/layer-check-report.md` |
 | 组员复核/个人提交 | 高鑫杰/周子然/叶娴雅 | 【待填】 | 各自 commit |
