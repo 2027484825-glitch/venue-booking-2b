@@ -19,6 +19,8 @@
 | 微课视频链接 | 【待填：D5 提交】 |
 | 仓库内路径 | `docs/microcourse/202421054032/` |
 
+> D2 实验设计与本地 Git 预跑见 [experiment-plan.md](experiment-plan.md) 和 [evidence/d2-git-prerun.md](evidence/d2-git-prerun.md)。
+
 ## 二、选题说明
 
 **为什么选这个专题**

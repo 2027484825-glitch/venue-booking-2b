@@ -81,6 +81,7 @@ AI 可以快速给出文档框架和清单，但业务口径（尤其是 R4 期�
 6. 编写测试：Domain 11 个、Application 4 个；构建通过，InMemory 冒烟验证核心规则通过。
 7. 执行 `tools/check-layers.ps1`：PASS 15 / WARN 0 / FAIL 0；结果见 `docs/design/layer-check-report.md`。
 8. 编写 D2 文档：Identity 方案、Admin 骨架、权限路由、数据库、JSON 映射、测试计划、测试用例、D2 站会/看板/工作日志/AI 记录。
+9. 完成 G1 微课 D2 实验设计与本地临时仓库预跑：验证 push 被拒、force push 覆盖共享分支、fetch/merge 安全同步；正式 AI 原始输出待 D2—D3 执行，见 `docs/microcourse/202421054032/experiment-plan.md`。
 
 ### 提交/文件
 
@@ -92,6 +93,7 @@ AI 可以快速给出文档框架和清单，但业务口径（尤其是 R4 期�
 | `docs/design/database.md`、`json-mapping.md` | 数据库/JSON |
 | `docs/test/test-plan.md`、`test-cases.md` | 测试 |
 | `docs/design/layer-check.md`、`layer-check-report.md` | 分层检查 |
+| `docs/microcourse/202421054032/experiment-plan.md`、`evidence/d2-git-prerun.md` | G1 微课 D2 实验设计与预跑 |
 | `README.md` | 运行说明（配置/迁移/账号） |
 
 ### 遇到的问题
@@ -124,6 +126,7 @@ AI 可以快速给出文档框架和清单，但业务口径（尤其是 R4 期�
 - 迁移：`dotnet ef database update` 成功，表清单无 `Participant`；见 `docs/design/database.md`。
 - 分层：`docs/design/layer-check-report.md`，PASS 15/0/0。
 - 测试：`tests/SM.Domain.Tests`、`tests/SM.Application.Tests` 编译通过；控制台冒烟 `ALL PASS`。
+- 微课预跑：临时 bare 仓库中复现 `fetch first` 拒绝、`push --force` 覆盖 Alice 提交、`fetch + merge` 解决冲突后双方提交保留；见 `docs/microcourse/202421054032/evidence/d2-git-prerun.md`。
 - Git 提交：`a61b695`（Domain/R1—R5/领域测试）、`01cc370`（Application/Infrastructure/Web/Admin）、`63657b6`（D2 文档）、`0f71397`（工作日志）、`cb0efae`（合并 D2 基线到 dev）。
 
 ### D2 收尾（2026-12-30）
