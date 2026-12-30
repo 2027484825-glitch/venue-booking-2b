@@ -2,15 +2,15 @@ student_id: "202421054032"
 name: "卢柳妍"
 group: 8
 card: "卡2 体育场馆预约"
-topic_id: "D7"
-topic_title: "防止越权访问"
-domain: "D. Identity 与安全"
+topic_id: "G1"
+topic_title: "Git 分支策略与冲突解决"
+domain: "G. 工程化与部署"
 is_custom: false
 duration_min: 7
 difficulty: 3
-summary: "只隐藏按钮不等于权限控制，服务端必须校验数据归属。"
-keywords: ["越权访问", "服务端校验", "数据归属", "Authorize", "IDOR"]
-ai_pitfall: "AI 只在视图里隐藏按钮或只校验是否登录，不校验数据是否属于当前用户"
+summary: "push 被拒时不要用 push -f 覆盖共享分支，先 fetch/merge 再走 PR。"
+keywords: ["Git", "分支策略", "冲突解决", "push -f", "force-with-lease"]
+ai_pitfall: "AI 在 push 被拒时建议 push -f 覆盖远端，可能丢失组员的提交"
 video_url: ""
 repo_path: "docs/microcourse/202421054032/"
 has_ai_experiment: true

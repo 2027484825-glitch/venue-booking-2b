@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "首页";
+}
+
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
+    <h1 class="display-6 fw-bold">校园体育场馆预约</h1>
+    <p class="lead mb-4">
+        卡2 体育场馆预约 · 路线B：拼场参与者以 JSON 字段保存，不建独立参与者表。
+    </p>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" asp-area="" asp-controller="Venues" asp-action="Index">查看场地</a>
+        <a class="btn btn-outline-primary" asp-area="" asp-controller="Reservations" asp-action="My">我的预约</a>
+        <a class="btn btn-outline-secondary" asp-area="" asp-controller="Account" asp-action="Register">注册账号</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">按时段预约</h2>
+                <p class="text-muted mb-0">场地按 1 小时切片，每个时段有容量上限，满员即止。</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">支持拼场</h2>
+                <p class="text-muted mb-0">发起人可添加/移除参与者；仅发起人可改名单。</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">规则可验证</h2>
+                <p class="text-muted mb-0">R1—R5 规则在服务端与领域层校验，管理员可审批和强制取消。</p>
+            </div>
+        </div>
+    </div>
+</div>

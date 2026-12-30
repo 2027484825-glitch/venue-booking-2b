@@ -1,34 +1,87 @@
-@using static SM.Web.ViewModels.CourtIcons
-@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
-<!doctype html>
+@inject SignInManager<ApplicationUser> SignInManager
+
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@ViewData["Title"] · 场间校园体育</title>
-    <link rel="stylesheet" href="~/court/vendor/bootstrap.min.css">
-    <link rel="stylesheet" href="~/court/site.css" asp-append-version="true">
-    @await RenderSectionAsync("Styles", false)
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - 校园体育场馆预约</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SM.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header class="court-header">
-        <div class="container court-bar">
-            <a class="court-logo" href="~/courts"><span class="court-mark" aria-hidden="true"></span>场间<small>校园体育</small></a>
-            <nav aria-label="主导航">
-                @foreach(var (label,path) in new[]{("场地预约",""),("我的预约","/mine"),("调换申请","/swaps")})
-                {
-                    <a href="@(Url.Content("~/courts") + path)" aria-current="@(ViewData["Section"] as string == path ? "page" : null)">@label</a>
-                }
-            </nav>
-            <div class="court-user">
-                @if (IsSectionDefined("Account")) { @await RenderSectionAsync("Account") }
-                else if (ViewData["CourtPreview"] is true) { <span>本地预览</span>@Icon("UserRound")<b>体验同学</b> }
-                else if (User.Identity?.IsAuthenticated == true) { @Icon("UserRound")<b>@User.Identity.Name</b> }
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">校园体育场馆预约</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="切换导航">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Venues" asp-action="Index">场地列表</a>
+                        </li>
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Reservations" asp-action="My">我的预约</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Swaps" asp-action="My">我的调换</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(RoleNames.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">管理后台</a>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link text-dark">@User.Identity?.Name</span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="nav-link btn btn-link text-dark">退出</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">登录</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">注册</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
             </div>
-        </div>
+        </nav>
     </header>
-    <main class="container @(ViewContext.RouteData.Values["controller"]?.ToString()=="Courts" ? "court-app" : "")">@RenderBody()</main>
-    <script src="~/court/site.js" asp-append-version="true" defer></script>
-    @await RenderSectionAsync("Scripts",false)
+    <div class="container">
+        <partial name="_Alerts" />
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - 校园体育场馆预约（卡2-B） - <a asp-area="" asp-controller="Home" asp-action="Privacy">隐私说明</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

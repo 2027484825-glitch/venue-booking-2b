@@ -203,7 +203,7 @@ git commit -m "docs(team): 完成小组分工与D1-D8计划"
 git commit -m "docs(team): 建立D1进度看板"
 git commit -m "docs(standup): 记录D1站会与AI复盘"
 git commit -m "docs(ai): 建立AI使用规范与个人记录"
-git commit -m "docs(microcourse): 登记卢柳妍微课选题D7"
+git commit -m "docs(microcourse): 登记卢柳妍微课选题G1"
 ```
 
 **D2 推荐提交**
