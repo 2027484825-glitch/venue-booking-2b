@@ -8,9 +8,9 @@ domain: "D. Identity 与安全"
 is_custom: false
 duration_min: null
 difficulty: 3
-summary: "以场馆预约系统的注册和登录为例，说明密码为何不存明文、盐的作用，以及 Identity 如何验证密码。"
+summary: "用两名学生的登录实验说明随机盐与密码验证，演示策略更新后的三种结果。"
 keywords: ["密码哈希", "盐", "ASP.NET Core Identity", "PasswordHasher", "登录验证"]
-ai_pitfall: "把哈希描述为可解密的数据，或把重新生成哈希后直接比较字符串当作登录验证。"
+ai_pitfall: "只预测正确输入返回 Success，漏掉旧记录在更高要求下的 SuccessRehashNeeded。"
 video_url: ""
 repo_path: "docs/microcourse/202421054029/"
-has_ai_experiment: false
+has_ai_experiment: true
