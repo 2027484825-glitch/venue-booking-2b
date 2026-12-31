@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="index.html" LogicalName="ReplayPage" />
+    <Compile Include="$(IntermediateOutputPath)Original.cs" />
+  </ItemGroup>
+  <Target Name="PrepareReplay" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <SourceText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../original/Program.cs.txt'))</SourceText>
+      <Isolated>$(SourceText.Replace('127.0.0.1:5281','127.0.0.1:5291').Replace('&quot;B1.Demo&quot;','&quot;B1.Replay&quot;'))</Isolated>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)Original.cs" Lines="$([MSBuild]::Escape($(Isolated)))" Overwrite="true" Encoding="UTF-8" />
+  </Target>
+</Project>
