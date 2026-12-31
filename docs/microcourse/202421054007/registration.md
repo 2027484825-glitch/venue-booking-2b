@@ -11,4 +11,4 @@
 - D1：[索引元数据](metadata.yaml)。专题按班级分配为 B1，分工表中的 E4 是建议题。
 - D2：[实验素材与对照设计](experiment-plan.md)。
 - D3：[运行入口](README.md)、[原始代码](original/Program.cs.txt)、[实验报告](实验报告.md)、[速查卡](output/pdf/B1-速查卡.pdf)。两版分别复测 24 项。
-- D4 至 D5：已完成[微课视频](https://raw.githubusercontent.com/2027484825-glitch/venue-booking-2b/ed03cadf1137be5c6e516b2352ea738a8c8da66a/docs/microcourse/202421054007/output/video/B1-202421054007.mp4)，时长 7 分 57 秒。附[课件](output/ppt/B1-中间件管道顺序.pptx)和[录制提纲](课堂讲解提纲.md)。班级索引以学委登记为准。
+- D4 至 D5：已完成[微课视频](https://github.com/2027484825-glitch/venue-booking-2b/blob/ed03cadf1137be5c6e516b2352ea738a8c8da66a/docs/microcourse/202421054007/output/video/B1-202421054007.mp4)，时长 7 分 57 秒。附[课件](output/ppt/B1-中间件管道顺序.pptx)和[录制提纲](课堂讲解提纲.md)。班级索引以学委登记为准。

@@ -11,6 +11,6 @@ difficulty: 2
 summary: "先认证再授权。只测公开接口，两个 200 可能掩盖顺序错误。"
 keywords: ["中间件管道", "身份认证", "授权", "Cookie", "短路"]
 ai_pitfall: "初版登录页缺少表单，登录后又用 204 覆盖了回跳响应。"
-video_url: "https://raw.githubusercontent.com/2027484825-glitch/venue-booking-2b/ed03cadf1137be5c6e516b2352ea738a8c8da66a/docs/microcourse/202421054007/output/video/B1-202421054007.mp4"
+video_url: "https://github.com/2027484825-glitch/venue-booking-2b/blob/ed03cadf1137be5c6e516b2352ea738a8c8da66a/docs/microcourse/202421054007/output/video/B1-202421054007.mp4"
 repo_path: "docs/microcourse/202421054007/"
 has_ai_experiment: true

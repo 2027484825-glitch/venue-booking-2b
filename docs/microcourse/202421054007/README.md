@@ -6,7 +6,7 @@
 
 **关键词：** 中间件管道、身份认证、授权、Cookie、短路
 
-**[观看或下载微课视频（7 分 57 秒）](https://raw.githubusercontent.com/2027484825-glitch/venue-booking-2b/ed03cadf1137be5c6e516b2352ea738a8c8da66a/docs/microcourse/202421054007/output/video/B1-202421054007.mp4)** · [仓库内视频](output/video/B1-202421054007.mp4)
+**[微课视频下载页（7 分 57 秒）](https://github.com/2027484825-glitch/venue-booking-2b/blob/ed03cadf1137be5c6e516b2352ea738a8c8da66a/docs/microcourse/202421054007/output/video/B1-202421054007.mp4)** · [仓库内视频](output/video/B1-202421054007.mp4)
 
 [9 页微课课件](output/ppt/B1-中间件管道顺序.pptx) · [七分钟讲解提纲](课堂讲解提纲.md) · [A4 单页速查卡](output/pdf/B1-速查卡.pdf) · [AI 对照实验报告](实验报告.md) · [班级索引资料](metadata.yaml)
 
