@@ -1,0 +1,23 @@
+D3 | D2 helper + one registered non-member | isolated test project
+dotnet test <temp>/D7Probe.csproj -v:minimal
+Local paths replaced by <temp> and <repo>.
+  Determining projects to restore...
+  Restored <temp>\D7Probe.csproj (in 1.05 sec).
+  3 of 4 projects are up-to-date for restore.
+  SM.Domain -> <repo>\src\SM.Domain\bin\Debug\net8.0\SM.Domain.dll
+  SM.Application -> <repo>\src\SM.Application\bin\Debug\net8.0\SM.Application.dll
+  SM.Infrastructure -> <repo>\src\SM.Infrastructure\bin\Debug\net8.0\SM.Infrastructure.dll
+  D7Probe -> <temp>\bin\Debug\net8.0\D7Probe.dll
+Test run for <temp>\bin\Debug\net8.0\D7Probe.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.80]     SM.Application.Tests.D7OwnershipTests.Outsider_try_original_check [FAIL]
+  Failed SM.Application.Tests.D7OwnershipTests.Outsider_try_original_check [13 ms]
+  Error Message:
+   无权查看该预约。
+  Stack Trace:
+     at SM.Application.Tests.D7OwnershipTests.CheckRemoval(String actor, Boolean allowed) in <temp>\D7OwnershipTests.cs:line 58
+   at SM.Application.Tests.D7OwnershipTests.CheckRemoval(String actor, Boolean allowed) in <temp>\D7OwnershipTests.cs:line 78
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 715 ms - D7Probe.dll (net8.0)
+Exit code: 1
