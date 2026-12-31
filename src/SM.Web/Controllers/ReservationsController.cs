@@ -22,6 +22,19 @@ public sealed class ReservationsController : Controller
     [HttpGet]
     public async Task<IActionResult> Create(int slotId, int size = 1)
     {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        var restriction = await _reservations.GetRestrictionAsync(userId);
+        if (restriction.Data?.IsBanned == true)
+        {
+            TempData["Error"] = $"您处于禁约期，{restriction.Data.BannedUntil:yyyy-MM-dd HH:mm} 后才能预约。";
+            return RedirectToAction(nameof(My));
+        }
+
         var slotResult = await _reservations.GetSlotAsync(slotId);
         if (!slotResult.IsSuccess || slotResult.Data is null)
         {
