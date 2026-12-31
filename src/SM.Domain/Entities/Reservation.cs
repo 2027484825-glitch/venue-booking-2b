@@ -10,7 +10,8 @@ public class Reservation
     public int VenueSlotId { get; private set; }
     public string RequesterId { get; private set; } = string.Empty;
     public ReservationStatus Status { get; private set; }
-    public List<Participant> Participants { get; private set; } = new();
+    private readonly List<Participant> _participants = new();
+    public IReadOnlyList<Participant> Participants => _participants.AsReadOnly();
     public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
@@ -46,7 +47,7 @@ public class Reservation
             CreatedAt = now,
             UpdatedAt = now
         };
-        reservation.Participants.Add(new Participant(requesterId, requesterDisplayName, now, true));
+        reservation._participants.Add(new Participant(requesterId, requesterDisplayName, now, true));
         return reservation;
     }
 
@@ -59,7 +60,7 @@ public class Reservation
 
     public void AddParticipant(string userId, string displayName, int capacity, DateTime now)
     {
-        EnsureActive();
+        EnsureRosterEditable(now);
         if (string.IsNullOrWhiteSpace(userId))
         {
             throw new DomainException("参与者用户编号不能为空。");
@@ -75,13 +76,13 @@ public class Reservation
             throw new DomainException("该时段已满，无法添加参与者。");
         }
 
-        Participants.Add(new Participant(userId, displayName, now, false));
+        _participants.Add(new Participant(userId, displayName, now, false));
         UpdatedAt = now;
     }
 
     public Participant RemoveParticipant(string userId, string actorId, DateTime now)
     {
-        EnsureActive();
+        EnsureRosterEditable(now);
         if (!IsRequester(actorId))
         {
             throw new DomainException("仅预约发起人可以移除参与者。");
@@ -99,7 +100,7 @@ public class Reservation
             throw new DomainException("该用户不在名单中。");
         }
 
-        Participants.Remove(participant);
+        _participants.Remove(participant);
         UpdatedAt = now;
         return participant;
     }
@@ -164,6 +165,11 @@ public class Reservation
             throw new DomainException("只有已通过的预约可以完成。");
         }
 
+        if (!VenueSlot.IsEnded(now))
+        {
+            throw new DomainException("时段尚未结束，无法标记完成。");
+        }
+
         Status = ReservationStatus.Completed;
         UpdatedAt = now;
     }
@@ -181,11 +187,16 @@ public class Reservation
         UpdatedAt = now;
     }
 
-    private void EnsureActive()
+    private void EnsureRosterEditable(DateTime now)
     {
         if (!IsActive)
         {
             throw new DomainException("该预约当前状态不能修改名单。");
+        }
+
+        if (VenueSlot.IsStarted(now))
+        {
+            throw new DomainException("该时段已开场，无法修改名单。");
         }
     }
 }

@@ -100,7 +100,8 @@ public class DomainTests
         Assert.Equal(ReservationStatus.Approved, reservation.Status);
         Assert.Throws<DomainException>(() => reservation.Approve(Now));
         Assert.Throws<DomainException>(() => reservation.Reject(Now));
-        reservation.Complete(Now);
+        Assert.Throws<DomainException>(() => reservation.Complete(slot.EndTime.AddTicks(-1)));
+        reservation.Complete(slot.EndTime);
         Assert.Equal(ReservationStatus.Completed, reservation.Status);
         Assert.Throws<DomainException>(() => reservation.Cancel(null, Now));
     }
