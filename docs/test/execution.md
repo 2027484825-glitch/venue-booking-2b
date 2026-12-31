@@ -126,9 +126,10 @@ SELECT name FROM sys.tables ORDER BY name;
 - 实际 MVC 表单和 InMemory 服务联调通过。三账号分别充当发起人、同行者和第三人，覆盖详情 403、越权取消、增删名单、取消和重订。
 - [复现步骤与用例对应](domain-d3/README.md) · [逐项测试结果](domain-d3/tests.txt) · [HTTP 输出](domain-d3/http.txt)
 
+[周子然 PR #7 的 SQL 原始结果](https://github.com/2027484825-glitch/venue-booking-2b/blob/59ca51577998a7a49fce2cc83ee0783acfcb5702/docs/test/d3-infra-sql.txt)显示 JSON 名单、取消与违约入库、事务回滚和两组双事务预演通过。高鑫杰在独立目录组合 #7 仓储和 #8 代码，解决方案 65/65，HTTP 结果一致。本次组合验证使用 InMemory，合并后建议在真实库复跑。
+
 ## 9. 待补
 
-- D3 数据层复核真实 SQL Server 名单、取消与违约持久化、事务回滚和并发加人（周子然）；
 - D3 站会其他成员四问、D3 个人 AI 记录（全员）；
 - 管理员场地 CRUD 与审批/强制取消完整验收（D4）；
 - 50 并发压测证据（D5）；

@@ -49,3 +49,9 @@ python -B tools/d3-booking-smoke.py
 ```
 
 [网站脚本](../../../tools/d3-booking-smoke.py)启动独立的本机 InMemory 实例，使用随机测试密码，退出时关闭实例。测试结果只证明上述业务和页面行为。本机 SQL Server 未连通，R2-01、09 的实库读写、R2-10 的表检查及 R2-11 的并发加人由数据层复验，重点核对失败时名单与余量一并回滚。现有 SQL 映射和查询翻译测试不连接数据库。[D2 实库复验](../d2-dev-93e9101-verification.txt)仅作历史参考。R1-08 的 50 并发按 D5 计划执行。
+
+## PR #7 与 #8 组合复测
+
+[周子然的 SQL Server 输出](https://github.com/2027484825-glitch/venue-booking-2b/blob/59ca51577998a7a49fce2cc83ee0783acfcb5702/docs/test/d3-infra-sql.txt)对应 #7 数据分支。真实库中没有独立参与者表，名单与占位同步 3 → 2 → 3。提前 120 分钟免费、119 分钟一次违约。争最后一席和并发追加第三人均为一次成功、一次冲突。此证据来自数据分支，未覆盖 #8 的新代码。
+
+本机以 `ed940d4` 为底，在独立目录叠加 `59ca515` 对解决方案的唯一源码变更 `ReservationRepository.cs`。运行上面的构建、全量测试和 HTTP 脚本，构建仍为 0 警告、0 错误。两轮 TRX 的 65 项用例名和结果完全一致，HTTP 输出逐行一致。组合测试使用 InMemory，未向个人分支引入 #7 代码。
