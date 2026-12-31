@@ -24,10 +24,12 @@ public sealed class ReservationRepository : IReservationRepository
         string userId,
         CancellationToken cancellationToken = default) =>
         await _db.Reservations
+            .AsNoTracking()
             .Include(r => r.VenueSlot)
             .ThenInclude(s => s.Venue)
             .Where(r => r.RequesterId == userId || r.Participants.Any(p => p.UserId == userId))
             .OrderByDescending(r => r.CreatedAt)
+            .ThenByDescending(r => r.Id)
             .ToListAsync(cancellationToken);
 
     public async Task<List<Reservation>> ListAllAsync(
@@ -37,6 +39,7 @@ public sealed class ReservationRepository : IReservationRepository
         CancellationToken cancellationToken = default)
     {
         var query = _db.Reservations
+            .AsNoTracking()
             .Include(r => r.VenueSlot)
             .ThenInclude(s => s.Venue)
             .AsQueryable();
@@ -59,6 +62,7 @@ public sealed class ReservationRepository : IReservationRepository
 
         return await query
             .OrderByDescending(r => r.CreatedAt)
+            .ThenByDescending(r => r.Id)
             .ToListAsync(cancellationToken);
     }
 
