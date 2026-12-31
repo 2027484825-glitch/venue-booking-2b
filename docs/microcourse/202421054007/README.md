@@ -6,6 +6,8 @@
 
 **关键词：** 中间件管道、身份认证、授权、Cookie、短路
 
+**[观看或下载微课视频（7 分 57 秒）](https://raw.githubusercontent.com/2027484825-glitch/venue-booking-2b/ed03cadf1137be5c6e516b2352ea738a8c8da66a/docs/microcourse/202421054007/output/video/B1-202421054007.mp4)** · [仓库内视频](output/video/B1-202421054007.mp4)
+
 [9 页微课课件](output/ppt/B1-中间件管道顺序.pptx) · [七分钟讲解提纲](课堂讲解提纲.md) · [A4 单页速查卡](output/pdf/B1-速查卡.pdf) · [AI 对照实验报告](实验报告.md) · [班级索引资料](metadata.yaml)
 
 ## 第一次看，按三个问题走
@@ -48,6 +50,6 @@
 
 D3（12 月 30 日）两版各执行 24 项检查：[原版日志](evidence/d3-original.log) · [修复版日志](evidence/d3-fixed.log)。复测脚本增加带请求头的 A → B → A、反向管理后台以及退出后访问。日志首行的本机编译路径已在归档时剔除，响应与断言保持原样。用 Node.js、Playwright 和 Edge 在修复版运行时执行 `node browser.cjs`，可重拍页面并检查 320 至 1366 像素的五档宽度。
 
-仓库目录：`docs/microcourse/202421054007/`。本阶段包含实验、速查卡及录制提纲，视频和最终时长待实录。录制时用本人声音，关闭朗读功能。
+仓库目录：`docs/microcourse/202421054007/`。视频、课件和速查卡分别存放在 output 目录的 video、ppt 和 pdf 子目录。
 
 此处只有模拟身份。查询参数切换顺序、身份探针、无需密码的登录只供本机教学，不能直接放入小组正式网站。
