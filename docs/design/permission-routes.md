@@ -171,16 +171,26 @@ POST /Reservations/Cancel/5
 - Controller 不把 `RequesterId`/`currentUserId` 从表单接收；从票据取。
 - 管理员强制取消走 `ForceCancelAsync(id, adminUserId, reason)`，单独校验管理员策略并在服务层写审计。
 
-## 5. D2 需要落地的约定
+## 5. D2—D3 落地检查
 
-- [ ] `RoleNames`、`Policies` 两个常量类建立
-- [ ] `AdminControllerBase` 使用 `Policies.RequireAdmin`
-- [ ] 区域路由注册
-- [ ] Shared 布局的 Admin 入口片段（叶娴雅合并）
-- [ ] 测试计划/用例按本表 URL 与状态编写
-- [ ] D3 的 AccountController 路由与本表一致
-- [ ] D4 的 Admin 控制器路由与本表一致
-- [ ] 防伪令牌、PRG、403/404 处理纳入测试
+- [x] `RoleNames`、`Policies` 两个常量类建立
+- [x] `AdminControllerBase` 使用 `Policies.RequireAdmin`
+- [x] 区域路由注册
+- [x] Shared 布局的 Admin 入口片段（`User.IsInRole(Admin)` 时显示）
+- [x] 测试计划/用例按本表 URL 与状态编写
+- [x] D3 的 AccountController 路由与本表一致
+- [x] D4 的 Admin 控制器路由与本表一致（代码已实现，完整验收按 D4）
+- [ ] 防伪令牌、PRG、403/404 处理纳入测试（D3 已验 403/未登录 302/退出；D4 补 404、防伪、PRG 回归）
+
+## 5.1 D3 权限验收记录（卢柳妍）
+
+| 场景 | 结果 |
+|------|------|
+| 未登录访问 `/Admin` | 302 → `/Account/Login?ReturnUrl=%2FAdmin` |
+| 普通用户访问 `/Admin` | 302 → `/Account/AccessDenied` → 403 |
+| 管理员访问 `/Admin` | 200；`/Admin/Venues`、`/Admin/Reservations` 200 |
+| 注册时额外传 `Role=Admin` | 不生效；新用户访问 `/Admin` 仍 403 |
+| 退出后访问 `/Reservations/My` | 跳转登录页 |
 
 ## 6. 待确认
 

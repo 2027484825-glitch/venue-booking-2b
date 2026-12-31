@@ -122,6 +122,10 @@
 
 | 用例 | 执行日期 | 结果（Pass/Fail/Blocked） | 证据 | 缺陷编号 |
 |------|----------|---------------------------|------|----------|
+| TC-AUTH-01 | 2026-12-30 | Pass | 注册 `d3user` 成功并自动登录；仅获得 User 角色 | - |
+| TC-AUTH-04 | 2026-12-30 | Pass | 注册表单额外带 `Role=Admin`，新用户 `/Admin` 仍为 403 | - |
+| TC-AUTH-05 | 2026-12-30 | Pass | 新用户登录 `/Reservations/My` 200；管理员登录 `/Admin` 200 | - |
+| TC-AUTH-07 | 2026-12-30 | Pass | POST `/Account/Logout` 后，`/Reservations/My` 跳转登录页 | - |
 | TC-AUTH-08 | 2026-12-30 | Pass | 未登录 `GET /Admin` → 302 `/Account/Login?ReturnUrl=%2FAdmin`；见执行记录 | - |
 | TC-AUTH-09 | 2026-12-30 | Pass | user1 登录后 `GET /Admin` → 302 `/Account/AccessDenied` → 403 | - |
 | TC-AUTH-10 | 2026-12-30 | Pass | admin 登录后 `GET /Admin` 返回 200 | - |

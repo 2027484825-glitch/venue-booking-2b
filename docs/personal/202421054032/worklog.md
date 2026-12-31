@@ -143,3 +143,37 @@ AI 可以快速给出文档框架和清单，但业务口径（尤其是 R4 期�
 D2 最大的教训是“能编译”不等于“分层正确”。第一次构建失败正是因为 Infrastructure 反向引用了 Application 的接口；把抽象移到 Domain 后，依赖方向才真正成立。另一个教训是测试环境本身也会影响判断：SQL Server 连接和 testhost 失败都不是业务代码错误，必须用独立探针区分，不能把环境问题当成代码问题，也不能用 InMemory 的结果冒充 SQL Server 证据。
 
 ---
+
+## D3 / 2026-12-31（提前准备；测试于 2026-12-30）
+
+### 完成任务
+
+1. 验收 M1 注册/登录/退出：注册新用户 `d3user`、自动登录、正常登录、POST 退出。
+2. 验收角色授权：注册表单额外带 `Role=Admin` 不生效；新用户 `/Admin` 返回 403；未登录 `/Admin` 302 到登录；管理员 `/Admin` 200。
+3. 验收 Admin 页面：管理员 `/Admin/Venues`、`/Admin/Reservations` 均 200（场地管理/审批列表入口可用，完整 CRUD 按 D4 验收）。
+4. 准备 D3 站会、D3 看板、D3 测试执行记录和 D3 AI 记录；D3 代码沿用 D2 已实现的 Identity/Admin 基线，没有改业务代码。
+
+### 验收证据
+
+- 注册（含额外 `Role=Admin`）→ 200 首页并自动登录；随后 `/Admin` → 302 AccessDenied → 403。
+- 新用户登录 → `/Reservations/My` 200。
+- 退出 → 200 首页；再访问 `/Reservations/My` → 登录页。
+- 管理员登录 → `/Admin/Venues`、`/Admin/Reservations` 均 200。
+- 详细记录：`docs/test/execution.md` D3 节；用例：`docs/test/test-cases.md` TC-AUTH-01/04/05/07 等。
+
+### 提交 / 文件
+
+- 分支：`feature/identity-admin-d3`（从 D2 最新 dev 创建，已合入 dev）。
+- D3 新增/更新：`docs/standup.md` D3 节、`docs/team/kanban.md` D3 看板、`docs/personal/202421054032/worklog.md`、`docs/ai-log/202421054032.md`、`docs/test/execution.md`、`docs/test/test-cases.md`。
+
+### 仍待
+
+- R1—R3 与预约→取消闭环（高鑫杰/周子然主责）尚未完成。
+- D3 站会其他成员四问、D3 个人 AI 记录待本人补。
+- D4 完成 Admin 场地 CRUD、审批/强制取消完整验收。
+
+### 反思
+
+D3 的代码在 D2 已经提前实现，所以 D3 的重点不是再写一遍，而是用真实请求验证“注册后是什么角色、退出后还能不能访问、普通用户能不能进后台”。特别是“注册表单多传一个 Role=Admin 会不会提权”，必须实际试；代码里注册只加 `User` 角色，测试结果也验证了这一点。
+
+---
