@@ -129,3 +129,11 @@
 | TC-AUTH-08 | 2026-12-30 | Pass | 未登录 `GET /Admin` → 302 `/Account/Login?ReturnUrl=%2FAdmin`；见执行记录 | - |
 | TC-AUTH-09 | 2026-12-30 | Pass | user1 登录后 `GET /Admin` → 302 `/Account/AccessDenied` → 403 | - |
 | TC-AUTH-10 | 2026-12-30 | Pass | admin 登录后 `GET /Admin` 返回 200 | - |
+| TC-AUTH-06 | 2027-01-01 | Pass | user2 连续 5 次错误密码后提示锁定；正确密码仍被锁定 | - |
+| TC-ADMIN-01 | 2027-01-01 | Pass | 管理员列表 200；`status=Rejected` 筛选命中已拒绝预约 | - |
+| TC-ADMIN-02 | 2027-01-01 | Pass | 管理员通过 ID1、拒绝 ID2；状态与重定向正确 | - |
+| TC-ADMIN-03 | 2027-01-01 | Pass | 管理员强制取消 ID1，填写理由；状态已取消，详情显示理由 | - |
+| TC-ADMIN-04 | 2027-01-01 | Pass | 强制取消 ID3 时理由为空，状态保持已通过 | - |
+| TC-ADMIN-05 | 2027-01-01 | Pass | 管理员新增/编辑/下架 ID4；下架后公开列表不可见 | - |
+| TC-ADMIN-06 | 2027-01-01 | Pass | user1 访问 `/Admin` 返回 403 | - |
+| TC-ADMIN-07 | 2027-01-01 | Pass | 无防伪令牌 POST 返回 400；状态不变 | - |

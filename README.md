@@ -14,7 +14,7 @@
 | 组长 | 卢柳妍（202421054032） |
 | 组员 | 高鑫杰、周子然、叶娴雅 |
 | 仓库地址 | https://github.com/2027484825-glitch/venue-booking-2b |
-| 当前阶段 | **D3：卢柳妍负责的 Identity 注册/登录/退出与角色/权限验收已完成并合入 dev；R1—R3 与预约→取消闭环待高鑫杰/周子然；其他成员 D3 记录待补** |
+| 当前阶段 | **D4：卢柳妍负责的 Admin CRUD/审批/强制取消与 12 项 MVP 验收已完成到 D4 可验收范围；D4 微课视频待本人录制；M11/M12 按 D5—D7** |
 
 > 代码模块归属见 `docs/team/division.md`。当前提交是卢柳妍分支的集成基线；高鑫杰（Domain/Application）、周子然（Infrastructure）、叶娴雅（Web 前台）需按分工复核/扩展自己的模块，并各自留下有效 commit。
 

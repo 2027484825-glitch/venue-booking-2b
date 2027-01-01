@@ -182,7 +182,7 @@
 |--------|--------|------|------|
 | M1 注册/登录/退出 | 卢柳妍 | 已完成 | `docs/test/execution.md` D3 节 |
 | 角色/权限拦截 | 卢柳妍 | 已完成 | 匿名 302、user 403、admin 200 |
-| Admin 场地管理/审批列表 | 卢柳妍 | 页面可用；完整验收待 D4 | `/Admin/Venues`、`/Admin/Reservations` 200 |
+| Admin 场地管理/审批列表 | 卢柳妍 | D4 已完成 | `/Admin/Venues`、`/Admin/Reservations` 200；见 D4 看板 |
 | R1—R3 与预约→取消闭环 | 高鑫杰/周子然 | 数据分支 43/43，SQL Server 预约、取消、重订通过。领域用例已核对，[组合复测](../test/domain-d3/README.md) 65/65 | [测试和查库输出](https://github.com/2027484825-glitch/venue-booking-2b/blob/59ca51577998a7a49fce2cc83ee0783acfcb5702/docs/test/d3-infra-sql.txt) |
 | D3 站会/个人记录 | 全员 | 轮值记录为 10:00 开始。卢柳妍、周子然、高鑫杰已补个人记录，叶娴雅四问、出席和结束时间待核 | [D3 站会](../standup.md) |
 
@@ -195,3 +195,37 @@
 | D3-G3 | R3 取消与违约 | 通过。提前 7200 秒免费，7199 秒记一次，三单累计 1 → 1 → 2，同行者不计罚 |
 | D3-G4 | 服务与页面联调 | 通过。[三账号 HTTP 输出](../test/domain-d3/http.txt)，见[接口说明](../design/domain-interfaces.md) |
 | D3-G5 | 过程材料与微课 | 已补四问、[个人日志](../personal/202421054029/worklog.md)、[AI 记录](../ai-log/202421054029.md)和[微课实验](../microcourse/202421054029/实验报告.md) |
+
+---
+
+## 8. D4 任务看板（阶段负责人：卢柳妍）
+
+> D4 是功能冻结日。卢柳妍负责的 Admin 与 12 项 MVP 验收已完成到 D4 可验收范围；M11/M12 按分工在 D5—D7；D4 微课视频仍需本人录制。
+
+### 8.1 卢柳妍
+
+| 编号 | 任务 | 交付物 | 状态 | 下一步 |
+|------|------|--------|------|--------|
+| D4-L1 | Admin 场地新增/编辑/上下架 | `Areas/Admin/Venues`、PRG 修复 | 已完成并验证：成功 POST 回 `/Admin/Venues` | 冻结；D6 交叉验收 |
+| D4-L2 | Admin 全部预约、审批/拒绝、强制取消 | `Areas/Admin/Reservations` | 已完成并验证：审批/拒绝/强制取消、404/CSRF、PRG | 冻结；D6 交叉验收 |
+| D4-L3 | 角色与锁定、后台越权 | 匿名 302、普通用户 403、管理员 200、user2 连续 5 次错误锁定 | 已完成 | D6 越权复测 |
+| D4-L4 | 12 项 MVP 逐项验收 | [MVP 验收表](../test/mvp-acceptance.md) | M1—M10 通过；M11/M12 待 D5—D7 | D5 局域网/并发；D7 发布 |
+| D4-L5 | 微课材料与录制 | 录制脚本/PPT/速查卡/演示 | 材料已整理；真实 AI 原始输出与 6—7 分钟视频待本人录制 | D4 录制初稿、D5 24:00 前提交 |
+
+### 8.2 其他成员
+
+| 成员 | D4 任务 | 状态 |
+|------|---------|------|
+| 高鑫杰 | R4—R5 回归与 D4 记录 | 65/65 已含 R4/R5；D4 个人补充待确认 |
+| 周子然 | 数据层复核、并发准备、D5 压测衔接 | 待本人补充 |
+| 叶娴雅 | 前台 D4、微课 B1 录制与记录 | 其分支已有 D4/微课材料，待合并/确认 |
+
+### 8.3 D4 验收
+
+| 验收项 | 负责人 | 状态 | 证据 |
+|--------|--------|------|------|
+| Admin 场地 CRUD/PRG | 卢柳妍 | 已完成 | [D4 Admin 验收](../test/d4-admin-verification.txt) |
+| Admin 审批/拒绝/强制取消 | 卢柳妍 | 已完成 | [D4 Admin 验收](../test/d4-admin-verification.txt) |
+| 角色/锁定/404/CSRF | 卢柳妍 | 已完成 | [D4 Admin 验收](../test/d4-admin-verification.txt) |
+| 12 项 MVP | 卢柳妍 | M1—M10 通过；M11/M12 待 D5—D7 | [MVP 验收表](../test/mvp-acceptance.md) |
+| D4 微课视频 | 卢柳妍 | 待本人录制/真实 AI 原始输出 | 材料见[录制备用](../microcourse/202421054032/recording/README.md) |

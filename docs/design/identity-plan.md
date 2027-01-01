@@ -3,7 +3,7 @@
 > 项目：卡2 体育场馆预约 · 路线B
 > 编写：卢柳妍
 > 版本：D2 设计稿
-> 状态：D2 已实现并合入 dev（`AccountController`、`IdentitySeeder`、`Program.cs`、`ApplicationUser`）；D3 已完成 M1 注册/登录/退出、角色注入、普通用户 403、管理员 200 的验收，详见 `docs/test/execution.md` D3 节。D4 继续做越权/锁定/页面联调。
+> 状态：D2 已实现并合入 dev（`AccountController`、`IdentitySeeder`、`Program.cs`、`ApplicationUser`）；D3 已完成 M1 注册/登录/退出、角色注入、普通用户 403、管理员 200 的验收；D4 已补连续 5 次错误密码锁定、Admin 404/CSRF/PRG 验收。详见 `docs/test/execution.md` D3/D4 节。
 
 ## 1. 目标
 

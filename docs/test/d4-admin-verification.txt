@@ -1,0 +1,38 @@
+D4 卢柳妍 · Admin / Identity 验收记录
+Date: 2027-01-01
+Branch: feature/identity-admin-d4
+Baseline: D3 合并后 dev 9702921；本次修复 Admin POST 重定向丢失 Admin area 的问题
+Environment: Development + Database__UseInMemory=true + 种子账号；HTTP 请求通过真实 MVC 表单与 Cookie 会话
+Build: 成功，0 个错误（6 条 NU1900 为 NuGet 漏洞审计网络警告）
+Tests: D3 合并后领域/应用测试 65/65（PR #8 报告）；本次只改 Admin 重定向，未改领域/应用逻辑
+
+管理员（admin@campus.local）：
+- GET /Admin => 200
+- GET /Admin/Venues => 200
+- GET /Admin/Venues/Create => 200
+- POST /Admin/Venues/Create（D4验收场地）=> 200，最终 URL /Admin/Venues；列表可见
+- POST /Admin/Venues/Edit/4 => 200，最终 URL /Admin/Venues；名称/类型/位置更新
+- POST /Admin/Venues/Toggle/4 => 200，最终 URL /Admin/Venues；列表显示“下架”，公开 /Venues 不显示
+- GET /Admin/Venues/Edit/999999 => 404
+- POST /Admin/Venues/Toggle/4 不带防伪令牌 => 400
+
+管理员审批与取消：
+- 用户 user1@campus.local 以真实表单创建预约（slot 15）=> 待审核
+- GET /Admin/Reservations/Details/1 => 200
+- POST /Admin/Reservations/Approve/1 => 最终 URL /Admin/Reservations/Details/1；状态“已通过”
+- POST /Admin/Reservations/ForceCancel/1（理由“D4测试-场地维修”）=> 最终 URL /Admin/Reservations/Details/1；状态“已取消”，详见审计/详情中的理由
+- 用户 user1@campus.local 以真实表单创建预约（slot 16）=> 待审核
+- POST /Admin/Reservations/Reject/2 => 最终 URL /Admin/Reservations/Details/2；状态“已拒绝”
+- GET /Admin/Reservations/Details/999999 => 404
+- POST /Admin/Reservations/ForceCancel/2 不带防伪令牌 => 400
+- GET /Admin/Reservations?status=Rejected => 200，包含已拒绝的 ID 2
+
+角色与锁定：
+- user1@campus.local GET /Admin => 403
+- user2@campus.local 连续 5 次错误密码 => 第 5 次提示“尝试次数过多，账号已临时锁定”；随后正确密码仍被锁定
+- 管理员 GET /Admin、/Admin/Venues、/Admin/Reservations => 均为 200
+
+修复说明：
+- 原 Admin 控制器使用 RedirectToAction(nameof(Index)) / RedirectToAction(nameof(Details), new { id }) 时丢失 Admin area，POST 成功后跳到公开 /Venues 或公开预约路径。
+- 现为 Admin Venues 的 Create/Edit/Toggle 和 Admin Reservations 的 Approve/Reject/ForceCancel/Complete 显式传 area = "Admin"；复测上述最终 URL 均为 /Admin/...。
+- 未改业务规则，未改数据库结构，未改测试账号。
