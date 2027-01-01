@@ -39,7 +39,7 @@ public sealed class VenuesController : AdminControllerBase
         if (result.IsSuccess)
         {
             TempData["Success"] = result.Message ?? "场地已新增。";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { area = "Admin" });
         }
 
         ModelState.AddModelError(string.Empty, result.Error ?? "新增场地失败。");
@@ -78,7 +78,7 @@ public sealed class VenuesController : AdminControllerBase
         if (result.IsSuccess)
         {
             TempData["Success"] = result.Message ?? "场地已更新。";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { area = "Admin" });
         }
 
         ModelState.AddModelError(string.Empty, result.Error ?? "更新场地失败。");
@@ -94,6 +94,6 @@ public sealed class VenuesController : AdminControllerBase
         TempData[result.IsSuccess ? "Success" : "Error"] = result.IsSuccess
             ? (result.Message ?? "场地状态已更新。")
             : (result.Error ?? "更新场地状态失败。");
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { area = "Admin" });
     }
 }

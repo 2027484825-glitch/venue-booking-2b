@@ -128,10 +128,21 @@ SELECT name FROM sys.tables ORDER BY name;
 
 [周子然 PR #7 的 SQL 原始结果](https://github.com/2027484825-glitch/venue-booking-2b/blob/59ca51577998a7a49fce2cc83ee0783acfcb5702/docs/test/d3-infra-sql.txt)显示 JSON 名单、取消与违约入库、事务回滚和两组双事务预演通过。高鑫杰在独立目录组合 #7 仓储和 #8 代码，解决方案 65/65，HTTP 结果一致。本次组合验证使用 InMemory，合并后建议在真实库复跑。
 
-## 9. 待补
+> D3 合并补记：PR #8 与 #7 已合并到 `dev` `9702921`，领域/应用测试 65/65。D3 代码与测试完成；D3 站会结束时间/实际出席、叶娴雅 D3 四问仍待确认。
 
-- D3 站会其他成员四问、D3 个人 AI 记录（全员）；
-- 管理员场地 CRUD 与审批/强制取消完整验收（D4）；
+## 9. D4 Admin / Identity 验收（卢柳妍）
+
+D4 修复 Admin POST 重定向丢失 Admin area 的问题：Admin Venues 的 Create/Edit/Toggle 和 Admin Reservations 的 Approve/Reject/ForceCancel/Complete 显式带上 `area = "Admin"`。D4 未改 R1—R5 业务规则、数据库结构或测试账号。
+
+在 D3 合并后的 `dev` 上，使用 Development + InMemory + 真实 Cookie/防伪令牌会话：Admin 场地新增、编辑、上下架均返回 `/Admin/Venues`；审批、拒绝、强制取消均返回 `/Admin/Reservations/Details/{id}`；场地/预约不存在返回 404；无防伪令牌返回 400；普通用户访问 `/Admin` 返回 403；user2 连续 5 次错误密码后被锁定。管理员列表按 `status=Rejected` 筛选可命中被拒绝的预约。
+
+完整结果见 [D4 Admin 验收记录](d4-admin-verification.txt)；12 项 MVP 验收见 [D4 MVP 验收表](mvp-acceptance.md)。
+
+## 10. 待补
+
+- D3 站会结束时间和实际出席、叶娴雅 D3 四问；
+- D4 微课视频（卢柳妍本人录制；真实 AI 原始输出和视频不能由 AI 代造）；
+- M11 局域网可访问、M12 README 10 分钟验证（D5—D7）；
 - 50 并发压测证据（D5）；
 - D6 交叉验收缺陷报告；
-- D7 空库迁移/局域网访问/README 10 分钟验证。
+- D7 v1.0 发布与最终部署复核（含空库迁移/README 回归）。

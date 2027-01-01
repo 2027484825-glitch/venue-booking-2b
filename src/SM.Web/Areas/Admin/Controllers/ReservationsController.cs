@@ -60,7 +60,7 @@ public sealed class ReservationsController : AdminControllerBase
         TempData[result.IsSuccess ? "Success" : "Error"] = result.IsSuccess
             ? (result.Message ?? "预约已通过。")
             : (result.Error ?? "审批失败。");
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectToAction(nameof(Details), new { id, area = "Admin" });
     }
 
     [HttpPost]
@@ -72,7 +72,7 @@ public sealed class ReservationsController : AdminControllerBase
         TempData[result.IsSuccess ? "Success" : "Error"] = result.IsSuccess
             ? (result.Message ?? "预约已拒绝。")
             : (result.Error ?? "拒绝失败。");
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectToAction(nameof(Details), new { id, area = "Admin" });
     }
 
     [HttpPost]
@@ -84,7 +84,7 @@ public sealed class ReservationsController : AdminControllerBase
         TempData[result.IsSuccess ? "Success" : "Error"] = result.IsSuccess
             ? (result.Message ?? "预约已强制取消。")
             : (result.Error ?? "强制取消失败。");
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectToAction(nameof(Details), new { id, area = "Admin" });
     }
 
     [HttpPost]
@@ -96,6 +96,6 @@ public sealed class ReservationsController : AdminControllerBase
         TempData[result.IsSuccess ? "Success" : "Error"] = result.IsSuccess
             ? (result.Message ?? "预约已完成。")
             : (result.Error ?? "标记完成失败。");
-        return RedirectToAction(nameof(Details), new { id });
+        return RedirectToAction(nameof(Details), new { id, area = "Admin" });
     }
 }

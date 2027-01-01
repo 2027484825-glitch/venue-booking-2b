@@ -20,6 +20,8 @@
 | 仓库内路径 | `docs/microcourse/202421054032/` |
 
 > D2 实验设计与本地 Git 预跑见 [experiment-plan.md](experiment-plan.md) 和 [evidence/d2-git-prerun.md](evidence/d2-git-prerun.md)。
+>
+> D4 录制材料（6:40 脚本、PPT、速查卡初稿、AI Prompt、演示命令和检查清单）见 [recording/README.md](recording/README.md)。真实 AI 原始输出和 6—7 分钟本人录制视频仍需完成，不能用 AI 旁白或伪造回答替代。
 
 ## 二、选题说明
 
