@@ -1,0 +1,10 @@
+sameAccountEqual = False
+equal = False
+A = Success
+B = Success
+wrong = Failed
+updatedPolicy = SuccessRehashNeeded
+strictSuccessOnly = False
+updatedWrong = Failed
+afterRefresh = Success
+PASS

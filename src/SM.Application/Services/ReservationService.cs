@@ -506,6 +506,7 @@ public sealed class ReservationService : IReservationService
             await using var transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
             var now = _clock.Now;
             reservation.Complete(now);
+            reservation.VenueSlot.Release(reservation.Participants.Count);
             await AddAuditAsync(adminId, "CompleteReservation", id, null, now, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);

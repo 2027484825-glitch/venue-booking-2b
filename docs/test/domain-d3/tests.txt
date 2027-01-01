@@ -1,0 +1,81 @@
+2026-12-31 | dev b9545fa | feature/domain-app 74ebd19 | .NET 8 target
+TRX summary: passed / total | failed | skipped
+base: 43/43 | 0 | 0
+before: 34/40 | 6 | 0
+fixed: 60/60 | 0 | 0
+all: 65/65 | 0 | 0
+
+before | reservation filter
+FAIL SM.Application.Tests.ReservationServiceTests.Complete_AtEndOnly_ReleasesOnceAndKeepsHistory(seconds: -1, allowed: False)
+FAIL SM.Application.Tests.ReservationServiceTests.Complete_AtEndOnly_ReleasesOnceAndKeepsHistory(seconds: 0, allowed: True)
+FAIL SM.Application.Tests.ReservationServiceTests.Roster_FrozenFromStart_WithoutPartialChanges(seconds: 0, add: False)
+FAIL SM.Application.Tests.ReservationServiceTests.Roster_FrozenFromStart_WithoutPartialChanges(seconds: 0, add: True)
+FAIL SM.Application.Tests.ReservationServiceTests.Roster_FrozenFromStart_WithoutPartialChanges(seconds: 60, add: False)
+FAIL SM.Application.Tests.ReservationServiceTests.Roster_FrozenFromStart_WithoutPartialChanges(seconds: 60, add: True)
+
+all | full solution
+Passed SM.Application.Tests.ArchitectureTests.Application_OnlyReferencesDomain_AndNotEntityFramework
+Passed SM.Application.Tests.ArchitectureTests.Domain_HasNoExternalPackagesOrProjects
+Passed SM.Application.Tests.ArchitectureTests.SqlServer_MapsRosterToJson_AndTranslatesMembershipWithoutOpeningDatabase
+Passed SM.Application.Tests.ReservationServiceTests.AddParticipant_Rejects_Duplicate_And_Remove_Self
+Passed SM.Application.Tests.ReservationServiceTests.AddingToFullSharedSlot_DoesNotChangeRoster
+Passed SM.Application.Tests.ReservationServiceTests.AdjacentSlots_SameVenue_IndependentBookings(hour: 10)
+Passed SM.Application.Tests.ReservationServiceTests.AdjacentSlots_SameVenue_IndependentBookings(hour: 23)
+Passed SM.Application.Tests.ReservationServiceTests.AliasAndUsername_AreOneSeat_EvenAcrossOrders
+Passed SM.Application.Tests.ReservationServiceTests.BannedGuest_BlockedAtCreationAndAddition_UntilExactExpiry
+Passed SM.Application.Tests.ReservationServiceTests.CancelGroup_ChargesOnlyOwnerOnce_ReopensForNewGroup(seconds: 1, approve: True, count: 1)
+Passed SM.Application.Tests.ReservationServiceTests.CancelGroup_ChargesOnlyOwnerOnce_ReopensForNewGroup(seconds: 3600, approve: False, count: 1)
+Passed SM.Application.Tests.ReservationServiceTests.CancelGroup_ChargesOnlyOwnerOnce_ReopensForNewGroup(seconds: 7140, approve: True, count: 1)
+Passed SM.Application.Tests.ReservationServiceTests.CancelGroup_ChargesOnlyOwnerOnce_ReopensForNewGroup(seconds: 7199, approve: False, count: 1)
+Passed SM.Application.Tests.ReservationServiceTests.CancelGroup_ChargesOnlyOwnerOnce_ReopensForNewGroup(seconds: 7200, approve: False, count: 0)
+Passed SM.Application.Tests.ReservationServiceTests.Cancel_Free_Before_Two_Hours_And_Violation_Inside_Two_Hours
+Passed SM.Application.Tests.ReservationServiceTests.CancellationCounter_AccumulatesAcrossOrders_NotAcrossPeople
+Passed SM.Application.Tests.ReservationServiceTests.Cancellation_UsesExactStartBoundary_AndReleasesOnlyOnce(seconds: 0, allowed: False, violations: 0)
+Passed SM.Application.Tests.ReservationServiceTests.Cancellation_UsesExactStartBoundary_AndReleasesOnlyOnce(seconds: 7140, allowed: True, violations: 1)
+Passed SM.Application.Tests.ReservationServiceTests.Cancellation_UsesExactStartBoundary_AndReleasesOnlyOnce(seconds: 7199, allowed: True, violations: 1)
+Passed SM.Application.Tests.ReservationServiceTests.Cancellation_UsesExactStartBoundary_AndReleasesOnlyOnce(seconds: 7200, allowed: True, violations: 0)
+Passed SM.Application.Tests.ReservationServiceTests.Cancellation_UsesExactStartBoundary_AndReleasesOnlyOnce(seconds: 7201, allowed: True, violations: 0)
+Passed SM.Application.Tests.ReservationServiceTests.Capacity_RejectsNextOrder_AndRejectingAnOrderReopensExactlyOneSeat(capacity: 1)
+Passed SM.Application.Tests.ReservationServiceTests.Capacity_RejectsNextOrder_AndRejectingAnOrderReopensExactlyOneSeat(capacity: 3)
+Passed SM.Application.Tests.ReservationServiceTests.Complete_AtEndOnly_ReleasesOnceAndKeepsHistory(seconds: -1, allowed: False)
+Passed SM.Application.Tests.ReservationServiceTests.Complete_AtEndOnly_ReleasesOnceAndKeepsHistory(seconds: 0, allowed: True)
+Passed SM.Application.Tests.ReservationServiceTests.Create_Reservation_Respects_Capacity
+Passed SM.Application.Tests.ReservationServiceTests.DuplicateInitialRoster_DoesNotCreateAnOrder(existingOrders: 0)
+Passed SM.Application.Tests.ReservationServiceTests.DuplicateInitialRoster_DoesNotCreateAnOrder(existingOrders: 1)
+Passed SM.Application.Tests.ReservationServiceTests.FailedGroupBooking_LeavesLastSeatAvailable(input: "guest", error: "已满")
+Passed SM.Application.Tests.ReservationServiceTests.FailedGroupBooking_LeavesLastSeatAvailable(input: "missing", error: "未找到")
+Passed SM.Application.Tests.ReservationServiceTests.ForceCancel_RequiresReason_ReleasesRosterAndAuditsWithoutPenalty
+Passed SM.Application.Tests.ReservationServiceTests.Roster_FrozenFromStart_WithoutPartialChanges(seconds: 0, add: False)
+Passed SM.Application.Tests.ReservationServiceTests.Roster_FrozenFromStart_WithoutPartialChanges(seconds: 0, add: True)
+Passed SM.Application.Tests.ReservationServiceTests.Roster_FrozenFromStart_WithoutPartialChanges(seconds: 60, add: False)
+Passed SM.Application.Tests.ReservationServiceTests.Roster_FrozenFromStart_WithoutPartialChanges(seconds: 60, add: True)
+Passed SM.Application.Tests.ReservationServiceTests.Roster_VisibilityAndOwnership_FollowRemovalAndRejoining
+Passed SM.Application.Tests.ReservationServiceTests.Swap_IgnoresOnlySeatsLeavingTheDestination(guestLeavesOnOtherOrder: False)
+Passed SM.Application.Tests.ReservationServiceTests.Swap_IgnoresOnlySeatsLeavingTheDestination(guestLeavesOnOtherOrder: True)
+Passed SM.Application.Tests.ReservationServiceTests.Swap_OnlyValidConfirmationMovesBothOrders(action: "cancel", expected: Cancelled)
+Passed SM.Application.Tests.ReservationServiceTests.Swap_OnlyValidConfirmationMovesBothOrders(action: "confirm", expected: Effective)
+Passed SM.Application.Tests.ReservationServiceTests.Swap_OnlyValidConfirmationMovesBothOrders(action: "full", expected: PendingTarget)
+Passed SM.Application.Tests.ReservationServiceTests.Swap_OnlyValidConfirmationMovesBothOrders(action: "reject", expected: Rejected)
+Passed SM.Application.Tests.ReservationServiceTests.Swap_OnlyValidConfirmationMovesBothOrders(action: "started", expected: PendingTarget)
+Passed SM.Application.Tests.ReservationServiceTests.Swap_OnlyValidConfirmationMovesBothOrders(action: "unauthorized", expected: PendingTarget)
+Passed SM.Application.Tests.ReservationServiceTests.Swap_OnlyValidConfirmationMovesBothOrders(action: "withdraw", expected: Withdrawn)
+Passed SM.Application.Tests.ReservationServiceTests.Third_Violation_Triggers_Ban
+Passed SM.Domain.Tests.DomainTests.BookingRestriction_Third_Violation_Bans_Seven_Days_And_Resets
+Passed SM.Domain.Tests.DomainTests.Reservation_AddParticipant_Rejects_Duplicate_And_Capacity
+Passed SM.Domain.Tests.DomainTests.Reservation_Create_Adds_Initiator_And_Pending_Status
+Passed SM.Domain.Tests.DomainTests.Reservation_RemoveParticipant_Only_Initiator_And_Not_Self
+Passed SM.Domain.Tests.DomainTests.Reservation_Status_Transitions_Are_Guarded
+Passed SM.Domain.Tests.DomainTests.SwapRequest_Reject_And_Withdraw_Guards
+Passed SM.Domain.Tests.DomainTests.SwapRequest_Requires_Approved_Reservations_And_Different_Venues
+Passed SM.Domain.Tests.DomainTests.TimeRange_Adjacent_Intervals_Do_Not_Overlap
+Passed SM.Domain.Tests.DomainTests.VenueSlot_Must_Be_Exactly_One_Hour
+Passed SM.Domain.Tests.DomainTests.VenueSlot_Reserve_Stops_At_Capacity
+Passed SM.Domain.Tests.DomainTests.Venue_Can_Be_Deactivated_And_Reactivated
+Passed SM.Domain.Tests.RosterTests.Roster_CannotBeClearedOrBypassInitiatorChecks
+Passed SM.Domain.Tests.RosterTests.Roster_LastTickBeforeStartAllowed_ThenFrozen
+Passed SM.Domain.Tests.SlotBoundaryTests.InvalidQuantity_PreservesOccupiedCount(quantity: -1)
+Passed SM.Domain.Tests.SlotBoundaryTests.InvalidQuantity_PreservesOccupiedCount(quantity: 0)
+Passed SM.Domain.Tests.SlotBoundaryTests.InvalidQuantity_PreservesOccupiedCount(quantity: 2)
+Passed SM.Domain.Tests.SlotBoundaryTests.InvalidQuantity_PreservesOccupiedCount(quantity: 2147483647)
+Passed SM.Domain.Tests.SlotBoundaryTests.Midnight_IsInTheNextSlotOnly
+Passed SM.Domain.Tests.SlotBoundaryTests.ThirdViolation_StartsExactlySevenDays_ThenNewCycle

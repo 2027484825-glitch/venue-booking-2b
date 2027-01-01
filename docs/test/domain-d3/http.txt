@@ -1,0 +1,45 @@
+GET /Account/Login => 200 /Account/Login
+POST /Account/Login => 200 /Venues
+GET /Reservations/My => 200 /Reservations/My
+GET /Account/Login => 200 /Account/Login
+POST /Account/Login => 200 /Venues
+GET /Reservations/My => 200 /Reservations/My
+GET /Account/Login => 200 /Account/Login
+POST /Account/Login => 200 /Venues
+GET /Reservations/My => 200 /Reservations/My
+GET /Venues?date=2027-01-01 => 200 /Venues
+GET /Venues/Details/1?date=2027-01-01 => 200 /Venues/Details/1
+PASS M3 slot 15 initial seats 3
+GET /Reservations/Create?slotId=15&size=3 => 200 /Reservations/Create
+POST /Reservations/Create => 200 /Reservations/Create
+GET /Venues/Details/1?date=2027-01-01 => 200 /Venues/Details/1
+PASS seats 3
+POST /Reservations/Create => 200 /Reservations/My
+GET /Venues/Details/1?date=2027-01-01 => 200 /Venues/Details/1
+PASS seats 1
+GET /Reservations/My => 200 /Reservations/My
+GET /Reservations/Details/1 => 403 /Account/AccessDenied
+POST /Reservations/Cancel/1 => 200 /Reservations/My
+PASS M4/M6 duplicate rejected, owner + guest, unrelated user 403, guest cancel denied
+GET /Reservations/Details/1 => 200 /Reservations/Details/1
+POST /Reservations/AddParticipant/1 => 200 /Reservations/Details/1
+GET /Venues/Details/1?date=2027-01-01 => 200 /Venues/Details/1
+PASS seats 0
+GET /Reservations/My => 200 /Reservations/My
+POST /Reservations/RemoveParticipant/1 => 200 /Reservations/Details/1
+GET /Venues/Details/1?date=2027-01-01 => 200 /Venues/Details/1
+PASS seats 1
+GET /Reservations/My => 200 /Reservations/My
+PASS R2 added and removed third user, membership refreshed
+GET /Reservations/My => 200 /Reservations/My
+POST /Reservations/Cancel/1 => 200 /Reservations/My
+GET /Venues/Details/1?date=2027-01-01 => 200 /Venues/Details/1
+PASS seats 3
+POST /Reservations/Cancel/1 => 200 /Reservations/My
+GET /Venues/Details/1?date=2027-01-01 => 200 /Venues/Details/1
+PASS seats 3
+GET /Reservations/Create?slotId=15&size=1 => 200 /Reservations/Create
+POST /Reservations/Create => 200 /Reservations/My
+GET /Venues/Details/1?date=2027-01-01 => 200 /Venues/Details/1
+PASS seats 2
+PASS R1/R3 cancel, repeat rejected, same slot booked again by a different user
