@@ -53,4 +53,4 @@ db.Reservations.Where(r =>
 
 - 迁移后 `sys.tables` 中无 Participant 表；
 - InMemory 冒烟测试已创建/查询 `Participants` JSON 集合；
-- D3 用 SQL Server 再执行一次“查库确认无 Participant 表”的测试用例。
+- D3 在 SQL Server 复查 `sys.tables`，未发现 `Participant` 或 `Participants` 表。增删名单后人数和已占人数同步从 3 降至 2，再恢复到 3。按时段展开有效预约的 JSON 名单，未发现重复用户、超容量或占位不符。见 [D3 复验](../test/d3-infra.md)。

@@ -1,0 +1,40 @@
+  Determining projects to restore...
+  Restored <repo>\docs\microcourse\202421054009\d3\D7Access.Tests.csproj (in 504 ms).
+  3 of 4 projects are up-to-date for restore.
+  SM.Domain -> <repo>\src\SM.Domain\bin\Debug\net8.0\SM.Domain.dll
+  SM.Application -> <repo>\src\SM.Application\bin\Debug\net8.0\SM.Application.dll
+  SM.Infrastructure -> <repo>\src\SM.Infrastructure\bin\Debug\net8.0\SM.Infrastructure.dll
+  D7Access.Tests -> <repo>\docs\microcourse\202421054009\d3\bin\Debug\net8.0\D7Access.Tests.dll
+Test run for <repo>\docs\microcourse\202421054009\d3\bin\Debug\net8.0\D7Access.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+<repo>\docs\microcourse\202421054009\d3\bin\Debug\net8.0\D7Access.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.5.3.1+6b60a9e56a (64-bit .NET 8.0.34)
+[xUnit.net 00:00:00.06]   Discovering: D7Access.Tests
+[xUnit.net 00:00:00.09]   Discovered:  D7Access.Tests
+[xUnit.net 00:00:00.09]   Starting:    D7Access.Tests
+[xUnit.net 00:00:00.89]   Finished:    D7Access.Tests
+  Passed D7Access.Tests.AccessTests.View_and_remove_have_separate_rules(actor: "user2", target: "user3", canView: True, canRemove: False, expectedError: "仅预约发起人可以移除参与者。") [717 ms]
+  Standard Output Messages:
+ user2 -> user3: view=True, remove=False, roster=user1,user2,user3, seats=3 -> 3
+
+
+  Passed D7Access.Tests.AccessTests.View_and_remove_have_separate_rules(actor: "user1", target: "user1", canView: True, canRemove: False, expectedError: "发起人不能移除自己。") [12 ms]
+  Standard Output Messages:
+ user1 -> user1: view=True, remove=False, roster=user1,user2,user3, seats=3 -> 3
+
+
+  Passed D7Access.Tests.AccessTests.View_and_remove_have_separate_rules(actor: "user4", target: "user3", canView: False, canRemove: False, expectedError: "仅预约发起人可以移除参与者。") [24 ms]
+  Standard Output Messages:
+ user4 -> user3: view=False, remove=False, roster=user1,user2,user3, seats=3 -> 3
+
+
+  Passed D7Access.Tests.AccessTests.View_and_remove_have_separate_rules(actor: "user1", target: "user3", canView: True, canRemove: True, expectedError: null) [8 ms]
+  Standard Output Messages:
+ user1 -> user3: view=True, remove=True, roster=user1,user2, seats=3 -> 2
+
+
+
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 1.3337 Seconds
